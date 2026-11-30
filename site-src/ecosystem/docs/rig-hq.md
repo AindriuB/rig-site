@@ -43,7 +43,8 @@ rig-hq needs a Postgres database. Set `RIGHQ_DATABASE_URL`, then:
 By default rig-hq listens on `:8080` and checks personal access tokens stored
 in Postgres. Create one with
 `rig-hq admin token create --subject S --scope rig.read`. It is shown once.
-Run it behind TLS.
+The token you give rig-relay must instead carry `--scope rig.events:write`,
+because the relay posts events. Run it behind TLS.
 
 ## Point rig-relay at rig-hq
 
