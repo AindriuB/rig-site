@@ -14,7 +14,7 @@
         <link rel="prev" href="../design/">
       
       
-        <link rel="next" href="../hooks/">
+        <link rel="next" href="../conventions/">
       
       
         
@@ -457,10 +457,48 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -573,6 +611,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -591,8 +640,7 @@
 
 
 <h1 id="release-runbook">Release runbook<a class="headerlink" href="#release-runbook" title="Permanent link">&para;</a></h1>
-<!-- Read by /ship. Keep it under 30 lines: commands and checks, no prose. -->
-
+<!-- Read by /ship. Keep the runbook sections above Compatibility under 30 lines: commands and checks, no prose. -->
 <h2 id="version-bump">Version bump<a class="headerlink" href="#version-bump" title="Permanent link">&para;</a></h2>
 <ul>
 <li>File: <code>cmd/rig/version.go</code> — set <code>version</code> to <code>&lt;version&gt;</code>.</li>
@@ -603,8 +651,7 @@
 </ul>
 <h2 id="tag">Tag<a class="headerlink" href="#tag" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>git tag -a v&lt;version&gt; -m "&lt;version&gt;"</code> on <code>main</code>'s head, then <code>git push origin v&lt;version&gt;</code>.</li>
-<li><code>release.yml</code> refuses a tag that does not match <code>rig version</code>.</li>
+<li><code>git tag -a v&lt;version&gt; -m "&lt;version&gt;"</code> on <code>main</code>'s head, then <code>git push origin v&lt;version&gt;</code>; <code>release.yml</code> refuses a tag that does not match <code>rig version</code>.</li>
 </ul>
 <h2 id="publish-targets">Publish targets<a class="headerlink" href="#publish-targets" title="Permanent link">&para;</a></h2>
 <table>
@@ -641,12 +688,26 @@
 <ul>
 <li><code>gh release view v&lt;version&gt; --json isDraft,assets --jq '.isDraft, [.assets[].name]'</code>
   prints <code>false</code> and <code>rig-{linux-amd64,linux-arm64,darwin-amd64,darwin-arm64,windows-amd64.exe}</code>, <code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code>.</li>
+<li><code>gh release download v&lt;version&gt; -D &lt;dir&gt;</code> to a temp dir, then <code>go run ./tools/rigsign verify &lt;dir&gt;</code> prints <code>verified 5 assets</code>.</li>
 <li><code>go install github.com/AindriuB/rig/cmd/rig@v&lt;version&gt;</code> in a temp <code>GOBIN</code>, then <code>rig version</code> prints <code>&lt;version&gt;</code>.</li>
+<li><code>GOPROXY=https://proxy.golang.org GOPRIVATE= GONOPROXY= go list -m github.com/AindriuB/rig@v&lt;version&gt;</code> prints <code>github.com/AindriuB/rig v&lt;version&gt;</code> (no fallback to direct).</li>
 </ul>
 <h2 id="if-a-step-fails">If a step fails<a class="headerlink" href="#if-a-step-fails" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Do not delete or move a pushed tag. Fix forward with <code>&lt;version+patch&gt;</code>.</li>
 </ul>
+<h2 id="compatibility">Compatibility<a class="headerlink" href="#compatibility" title="Permanent link">&para;</a></h2>
+<p>From 1.0.0 these stay stable within a major version:
+- command and subcommand names, and their flags;
+- exit codes and their meanings;
+- <code>--json</code> field names and types (fields may be added);
+- <code>--format markdown</code> output: sections and fields may be added, not removed or reordered;
+- the <code>kit-task</code> marker file format;
+- config keys, their scopes and meanings;
+- the workflow file format: a file that loads keeps loading.</p>
+<p>A major bump removes or renames any of those, changes an exit code's meaning or a JSON field's type, makes a loading workflow file fail, or removes or reorders <code>--format markdown</code> sections or changes the <code>kit-task</code> marker format.
+A minor adds commands, flags, JSON fields, config keys or workflow keys. A patch fixes bugs.
+Other human-readable text output is not covered and may change in any release. The exceptions are the lines under "Stable text output" in <a href="../design/">design.md</a> and the <code>rig help --all</code> text.</p>
 
 
 

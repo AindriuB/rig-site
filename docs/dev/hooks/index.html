@@ -11,7 +11,7 @@
         <link rel="canonical" href="https://aindriub.github.io/rig-site/docs/dev/dev/hooks/">
       
       
-        <link rel="prev" href="../release/">
+        <link rel="prev" href="../conventions/">
       
       
       
@@ -365,6 +365,33 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -562,10 +589,60 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#queued-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Queued hooks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Queued hooks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-runner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The runner
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#operating-queued-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operating queued hooks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#rig-events" class="md-nav__link">
     <span class="md-ellipsis">
       
         rig events
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#--once-make-a-write-safe-to-repeat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        --once: make a write safe to repeat
       
     </span>
   </a>
@@ -752,10 +829,60 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#queued-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Queued hooks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Queued hooks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-runner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The runner
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#operating-queued-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operating queued hooks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#rig-events" class="md-nav__link">
     <span class="md-ellipsis">
       
         rig events
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#--once-make-a-write-safe-to-repeat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        --once: make a write safe to repeat
       
     </span>
   </a>
@@ -798,7 +925,7 @@ it can never refuse or undo it. Something that must be able to refuse a move is
 a <code>command</code> gate (see <a href="../workflows/">workflows.md</a>).</p>
 <p>Hooks are part of the workflow file, which comes only from your own config,
 never from a repository. This page is the full reference. It describes rig
-0.7.0.</p>
+0.8.0.</p>
 <h2 id="configuring-a-hook">Configuring a hook<a class="headerlink" href="#configuring-a-hook" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">"hooks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"chat-stopped"</span><span class="p">,</span><span class="w"> </span><span class="nt">"on"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enter:stopped"</span><span class="p">,</span>
@@ -835,12 +962,12 @@ never from a repository. This page is the full reference. It describes rig
 <tr>
 <td><code>mode</code></td>
 <td><code>inline</code> (the default) or <code>queued</code>.</td>
-<td><code>inline</code> runs the hook after the write, and rig waits. <code>queued</code> is accepted but <strong>not acted on in 0.7.0</strong>: the hook loads with a warning ("not delivered by this version") and never runs. Queued delivery is planned for 0.8.0. A queued hook must have a <code>name</code>.</td>
+<td><code>inline</code> runs the hook after the write, and rig waits. <code>queued</code> hands the event to a runner you start, <code>rig hooks deliver</code>, which runs the hook later, at least once. See <a href="#queued-hooks">Queued hooks</a>. A queued hook must have a <code>name</code>.</td>
 </tr>
 <tr>
 <td><code>timeout</code></td>
 <td>A Go duration above zero, such as <code>10s</code> or <code>1m</code>.</td>
-<td>How long the hook may run. The default is 30 seconds, which is also the longest for an inline hook.</td>
+<td>How long the hook may run. An inline hook defaults to 30 seconds, which is also its longest. A queued hook defaults to 2 minutes and may have up to 30 minutes.</td>
 </tr>
 <tr>
 <td><code>env</code></td>
@@ -850,18 +977,20 @@ never from a repository. This page is the full reference. It describes rig
 <tr>
 <td><code>from</code></td>
 <td><code>start</code> or <code>now</code>.</td>
-<td>Where a queued hook starts. Accepted but <strong>not acted on in 0.7.0</strong>.</td>
+<td>Where a queued hook begins the first time a runner sees it. <code>now</code> (the default) starts at the end of every log, so old events are not delivered. <code>start</code> delivers every event already written. Queued hooks only.</td>
 </tr>
 <tr>
 <td><code>maxDepth</code></td>
 <td>An integer, 1 or more.</td>
-<td>A depth limit for queued hooks. Accepted but <strong>not acted on in 0.7.0</strong>.</td>
+<td>The deepest <code>cause.depth</code> a queued hook runs for. An event caused at a greater depth is skipped, not run. With no <code>maxDepth</code> a queued hook is uncapped. Queued hooks only.</td>
+</tr>
+<tr>
+<td><code>when</code></td>
+<td><code>linked</code>.</td>
+<td>The hook fires only for a task that is linked to a tracker issue. An inline hook does not match an event whose task has no link; a queued hook counts such an event delivered without running the program. An event with no task (a repository note) never matches. Any other value is a validate error at <code>hooks[&lt;i&gt;].when</code>.</td>
 </tr>
 </tbody>
 </table>
-<p>0.7.0 reads every key a later version will use, so agents in different
-worktrees can run different rig versions against one config without a
-validation problem stopping every move.</p>
 <h3 id="selectors">Selectors<a class="headerlink" href="#selectors" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -889,7 +1018,7 @@ validation problem stopping every move.</p>
 </tr>
 <tr>
 <td><code>kind:&lt;kind&gt;</code></td>
-<td>An event of that kind. <code>&lt;kind&gt;</code> is one of <code>created</code>, <code>transition</code>, <code>field</code>, <code>count</code>, <code>finding</code>, <code>finding-status</code>, <code>note</code>, <code>parent</code>, <code>external</code>, <code>tracker-sync</code>, <code>tracker-report</code>, <code>tracker-push</code>. Only <code>rig events</code> sees the three <code>tracker-*</code> kinds; <code>rig tracker</code> runs no inline hooks.</td>
+<td>An event of that kind. <code>&lt;kind&gt;</code> is one of <code>created</code>, <code>transition</code>, <code>field</code>, <code>count</code>, <code>finding</code>, <code>finding-status</code>, <code>note</code>, <code>parent</code>, <code>external</code>, <code>tracker-sync</code>, <code>tracker-report</code>, <code>tracker-push</code>. Only <code>rig events</code> and queued hooks see the three <code>tracker-*</code> kinds; <code>rig tracker</code> runs no inline hooks.</td>
 </tr>
 <tr>
 <td><code>kind:*</code></td>
@@ -1017,10 +1146,15 @@ Only hooks are allowlisted.</p>
 <td><code>RIG_HOOK_TASK</code></td>
 <td>The id of that event's task. Unset for a repository note.</td>
 </tr>
+<tr>
+<td><code>RIG_HOOK_DEPTH</code></td>
+<td>The depth of the event being handled: the <code>depth</code> of its <code>cause</code>, or 0 when it has none. See <a href="#writing-back-without-looping">Writing back without looping</a>.</td>
+</tr>
 </tbody>
 </table>
 <h3 id="time-limit">Time limit<a class="headerlink" href="#time-limit" title="Permanent link">&para;</a></h3>
-<p>A hook has its <code>timeout</code>, 30 seconds by default and at most 30 seconds. At the
+<p>A hook has its <code>timeout</code>: 30 seconds by default and at most 30 seconds for an
+inline hook, 2 minutes by default and at most 30 minutes for a queued one. At the
 limit rig sends the hook's process group SIGTERM (Unix), waits 5 seconds, then
 kills it. On Windows the hook is killed at once. Handle SIGTERM to clean up.
 A <code>rig</code> command the hook started that is killed by SIGTERM releases the store
@@ -1033,10 +1167,17 @@ this from running away.</p>
 log, not from the environment: it is the depth recorded on the cause event plus
 1, or 1 when that event has no <code>cause</code>. A cause event that cannot be found (a
 leaked variable, an event from another clone) counts as depth 1 and is still
-recorded. Because the chain is on the log, it is bounded across processes.</p>
+recorded, unless <code>RIG_HOOK_DEPTH</code> is set: the depth is then its value plus 1.
+That is the cross-repository fallback: a hook that writes to another
+repository, whose log cannot hold the cause event, keeps the chain bounded
+because <code>RIG_HOOK_DEPTH</code> is in its environment. A value that is not a
+non-negative integer is ignored. Because the chain is on the log, or carried in
+<code>RIG_HOOK_DEPTH</code>, it is bounded across processes.</p>
 <p>A write at depth 3 or more still happens, but runs <strong>no inline hooks</strong>, and rig
 prints <code>hook depth 3 reached: no hooks run for event &lt;id&gt;</code>. So a hook that
-writes can cause at most two further rounds of hooks.</p>
+writes can cause at most two further rounds of hooks. This limit is for inline
+hooks. A queued hook has no cap unless it sets <code>maxDepth</code>: one whose own writes
+match its selectors can run for ever, so set <code>maxDepth</code>.</p>
 <h3 id="long-work">Long work<a class="headerlink" href="#long-work" title="Permanent link">&para;</a></h3>
 <p>An agent or a build that a hook starts and that outlives the hook has two
 problems:</p>
@@ -1075,9 +1216,11 @@ name, so the audit trail shows who wrote what.</p>
 </code></pre></div>
 <p>Inside, <code>label-pr</code> may call <code>rig note add "$RIG_HOOK_TASK" --kind note --text ...</code>
 or <code>rig tracker report</code>. The note records <code>cause</code> and actor <code>hook:pr-label</code>.
-Nothing makes a write-back safe to repeat in 0.7.0: if your program can run
-twice for one event, check for its own earlier result first. The event id in
-<code>RIG_HOOK_EVENT</code> is a stable key to deduplicate by.</p>
+A queued hook can run twice for one event, so make its write-back safe to
+repeat: <code>rig</code> commands inside a hook take <a href="#--once-make-a-write-safe-to-repeat"><code>--once</code></a>
+by default. A program that does other work, such as a chat call, checks for its
+earlier result itself. The event id in <code>RIG_HOOK_EVENT</code> is a stable key to
+deduplicate by.</p>
 <p><strong>Preview environment up and down.</strong> One hook with a list sees setup and
 teardown in order. Stopped tasks are not final, so list both.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"preview"</span><span class="p">,</span><span class="w"> </span><span class="nt">"on"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"enter:pr_open"</span><span class="p">,</span><span class="w"> </span><span class="s2">"final"</span><span class="p">,</span><span class="w"> </span><span class="s2">"enter:stopped"</span><span class="p">],</span><span class="w"> </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"GH_TOKEN"</span><span class="p">],</span>
@@ -1101,12 +1244,191 @@ teardown in order. Stopped tasks are not final, so list both.</p>
 needs. Its own <code>rig</code> writes are recorded with actor <code>hook:next-agent</code>, because
 the started program keeps <code>RIG_ACTOR</code>. They are not counted as hook-caused, so
 the loop does not stop after three rounds.</p>
-<p><strong>A dashboard.</strong> Hooks are inline, so they can lose an event if the endpoint
-is down. A dashboard that must lose none reads the feed instead:</p>
+<p><strong>A dashboard.</strong> Inline hooks can lose an event if the endpoint is down. A
+dashboard that must lose none uses a queued hook, or reads the feed instead:</p>
 <div class="highlight"><pre><span></span><code>rig events --follow --json --cursor-file ~/.rig-dashboard.cursor | send-to-dashboard
 </code></pre></div>
 <p>The cursor file holds the place, so a restart picks up where the last run
 stopped. See <a href="#rig-events">rig events</a>.</p>
+<h2 id="queued-hooks">Queued hooks<a class="headerlink" href="#queued-hooks" title="Permanent link">&para;</a></h2>
+<p>An inline hook runs while the command that wrote the event waits, and a failure
+is reported once and forgotten. A <strong>queued</strong> hook (<code>"mode": "queued"</code>) is
+delivered later by a runner, so it can be slow or fail and still not lose the
+event.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"report"</span><span class="p">,</span><span class="w"> </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"queued"</span><span class="p">,</span><span class="w"> </span><span class="nt">"on"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enter:stopped"</span><span class="p">,</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"now"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"maxDepth"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"timeout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5m"</span><span class="p">,</span><span class="w"> </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"GH_TOKEN"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"run"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rig-report"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{short}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{state}"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong>At least once.</strong> The runner saves its place only after the hook succeeds.
+  After a crash between the hook finishing and the save, the hook runs again for
+  the same event. Deduplicate by the event id in <code>RIG_HOOK_EVENT</code>, or let the
+  default <code>--once</code> key of a <code>rig</code> write-back do it.</li>
+<li><strong>Order within a task.</strong> A task's events are delivered one at a time, in the
+  order they were written. There is no order across tasks.</li>
+<li><strong>One cursor per hook.</strong> Each queued hook keeps its own place under
+  <code>&lt;common&gt;/rig/hooks/&lt;workflow&gt;/</code>, where <code>&lt;common&gt;</code> is the repository's git
+  common directory. The file is named for the hook, so <strong>renaming a hook resets
+  its cursor</strong>: it starts again, from <code>from</code>, as a new hook.</li>
+<li><strong>Where it starts.</strong> <code>from</code>, as in the key table: <code>now</code> by default. A hook
+  with <code>from: now</code> that you add later starts at the tips the first time a runner
+  sees it, so events written before that are not delivered. Run
+  <code>rig hooks init &lt;hook&gt;</code> when you add the hook to save its place at once; see
+  <a href="#operating-queued-hooks">Operating queued hooks</a>.</li>
+<li><strong>Workflow filter.</strong> A queued hook sees only the events of tasks in its own
+  workflow, and repository notes.</li>
+<li><strong>Payload and environment.</strong> Standard input is <code>{"format": 1, "event": ...,
+  "task": ...}</code> as <code>rig events --json</code> prints it, with no <code>effective</code>. The
+  allowlisted environment and <code>RIG_*</code> variables are an inline hook's.</li>
+<li><strong>Working directory.</strong> The repository root, the main worktree, not the folder
+  the runner was started in.</li>
+<li><strong>Retries and parking.</strong> A hook that fails (non-zero exit, timeout, not found)
+  is run again, 5 attempts in all, waiting 1, 2, 4 and 8 seconds between them,
+  about 15 seconds in all, with no longer cap. After the fifth failure the event is
+  <strong>parked</strong>: the runner stops delivering that task's later events to that hook,
+  so order is kept, and carries on with every other task. A parked event waits
+  for you: see <a href="#operating-queued-hooks">Operating queued hooks</a>.</li>
+<li><strong><code>maxDepth</code>.</strong> An event whose <code>cause.depth</code> is greater than <code>maxDepth</code> is
+  <strong>skipped</strong>, with the reason <code>depth &lt;n&gt; exceeds maxDepth &lt;m&gt;</code>. A hook with no
+  <code>maxDepth</code> is uncapped. A selector error is skipped the same way. Both fail
+  the same way on every try, so they are not retried or parked: the runner moves
+  past the event, prints <code>rig hooks deliver: &lt;hook&gt;: skipped &lt;event&gt; of &lt;task&gt;:
+  &lt;reason&gt;</code> on standard error, and the task's later events go on.</li>
+<li><strong>Parallel.</strong> Each queued hook has its own worker, so a slow or failing hook
+  does not hold the others back. Within one hook the order is as above, and its
+  place is written only by its own worker.</li>
+<li><strong>Timeout.</strong> 2 minutes by default, 30 minutes at most.</li>
+</ul>
+<h3 id="the-runner">The runner<a class="headerlink" href="#the-runner" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>rig hooks deliver [--follow | --json] [--repo &lt;dir&gt;]
+</code></pre></div>
+<p><code>rig hooks deliver</code> delivers every queued hook's pending events once and
+returns. With <code>--follow</code> it delivers every second until interrupted, and with
+no queued hooks it waits until interrupted. It holds a lease per hook, so a
+second runner skips a hook the first holds, with one warning, and a hook is
+never delivered twice at once. The one exception is a lost lease: if another
+runner takes the lease over while an event's program is already running, that
+program can finish beside the new holder's delivery, but this runner writes
+nothing for it and delivers nothing further. Hooks are delivered in parallel,
+one worker per hook, each in its own order.</p>
+<p>A one-shot run exits:</p>
+<ul>
+<li>0 when nothing was parked or skipped in the pass;</li>
+<li>1 when at least one event was parked (a program that kept failing) or skipped
+  (<code>maxDepth</code> or a selector error) in the pass;</li>
+<li>2 when a hook's lease, state or feed could not be read, or its state could not
+  be written after a delivery or a park, because the same event would otherwise
+  run again on every pass. The other hooks are still delivered, and 2 wins over
+  1.</li>
+</ul>
+<p>A program that exits non-zero is retried and then parked; that makes the run
+exit 1, so a script can branch on it. <code>--follow</code> has no such code: it delivers
+until interrupted, and exits 2 when a hook's state cannot be written.</p>
+<p><code>--json</code> (one-shot only; with <code>--follow</code> it is exit 2) prints one object,
+<code>{"parked": [...], "skipped": [...]}</code>. Each item is <code>{"hook", "task", "event",
+"attempts", "reason"}</code>, with <code>task</code> the task's slug. An empty list is <code>[]</code>.</p>
+<p><strong>rig never starts the runner itself.</strong> A runner started by a write would run
+your hook programs, with your credentials, as a side effect of a command that
+may be an agent's. You start it, and so decide where and as whom it runs. Give
+the service the workflow (<code>RIG_WORKFLOW</code>) and the variables the hooks list in
+<code>env</code>, once.</p>
+<p>While no runner is alive, a write that makes an event a queued hook matches
+prints this on standard error, once per command and hook:</p>
+<div class="highlight"><pre><span></span><code>rig task move: warning: queued hook &lt;name&gt; has undelivered events and no runner; start one with rig hooks deliver --follow
+</code></pre></div>
+<p>A hook that has never run, and has no <code>"from": "start"</code>, prints this line
+instead, because a runner started now begins at the newest events and would not
+deliver these. Run <code>rig hooks init &lt;hook&gt;</code> to start it at the current tips
+before the events you want delivered are written:</p>
+<div class="highlight"><pre><span></span><code>rig task move: warning: queued hook &lt;name&gt; has not started and no runner, so these events will not be delivered; a runner started now begins at the newest events
+</code></pre></div>
+<p>A runner counts as alive while its heartbeat is less than 2 minutes old.</p>
+<p>The first time a runner sees a <code>from: now</code> hook that has no saved place, and the
+feed already holds events the hook matches, it starts at the tips and prints
+this once, on standard error:</p>
+<div class="highlight"><pre><span></span><code>rig hooks deliver: &lt;hook&gt;: starting at the current tips; &lt;n&gt; earlier matching events will not be delivered (run rig hooks init &lt;hook&gt; when you add a hook, or set "from": "start")
+</code></pre></div>
+<p><strong>launchd (macOS).</strong> Save as <code>~/Library/LaunchAgents/dev.rig.hooks.plist</code>, with
+your own repository, then <code>launchctl load</code> it:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="cp">&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;</span>
+<span class="nt">&lt;plist</span><span class="w"> </span><span class="na">version=</span><span class="s">"1.0"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;dict&gt;</span>
+<span class="w">  </span><span class="nt">&lt;key&gt;</span>Label<span class="nt">&lt;/key&gt;&lt;string&gt;</span>dev.rig.hooks<span class="nt">&lt;/string&gt;</span>
+<span class="w">  </span><span class="nt">&lt;key&gt;</span>ProgramArguments<span class="nt">&lt;/key&gt;</span>
+<span class="w">  </span><span class="nt">&lt;array&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string&gt;</span>/usr/local/bin/rig<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string&gt;</span>hooks<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string&gt;</span>deliver<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string&gt;</span>--follow<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string&gt;</span>--repo<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string&gt;</span>/Users/you/work/myrepo<span class="nt">&lt;/string&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/array&gt;</span>
+<span class="w">  </span><span class="nt">&lt;key&gt;</span>EnvironmentVariables<span class="nt">&lt;/key&gt;</span>
+<span class="w">  </span><span class="nt">&lt;dict&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>PATH<span class="nt">&lt;/key&gt;&lt;string&gt;</span>/usr/local/bin:/usr/bin:/bin<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>RIG_WORKFLOW<span class="nt">&lt;/key&gt;&lt;string&gt;</span>/Users/you/.config/rig/workflow.json<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;key&gt;</span>GH_TOKEN<span class="nt">&lt;/key&gt;&lt;string&gt;</span>...<span class="nt">&lt;/string&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/dict&gt;</span>
+<span class="w">  </span><span class="nt">&lt;key&gt;</span>KeepAlive<span class="nt">&lt;/key&gt;&lt;true/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;key&gt;</span>RunAtLoad<span class="nt">&lt;/key&gt;&lt;true/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;key&gt;</span>StandardErrorPath<span class="nt">&lt;/key&gt;&lt;string&gt;</span>/Users/you/Library/Logs/rig-hooks.log<span class="nt">&lt;/string&gt;</span>
+<span class="nt">&lt;/dict&gt;</span>
+<span class="nt">&lt;/plist&gt;</span>
+</code></pre></div>
+<p><strong>systemd (Linux, user unit).</strong> Save as <code>~/.config/systemd/user/rig-hooks.service</code>,
+then <code>systemctl --user enable --now rig-hooks</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[Unit]</span>
+<span class="na">Description</span><span class="o">=</span><span class="s">rig queued hooks for myrepo</span>
+
+<span class="k">[Service]</span>
+<span class="na">ExecStart</span><span class="o">=</span><span class="s">/usr/local/bin/rig hooks deliver --follow --repo %h/work/myrepo</span>
+<span class="na">Environment</span><span class="o">=</span><span class="s">RIG_WORKFLOW=%h/.config/rig/workflow.json</span>
+<span class="na">EnvironmentFile</span><span class="o">=</span><span class="s">-%h/.config/rig/hooks.env</span>
+<span class="na">Restart</span><span class="o">=</span><span class="s">always</span>
+<span class="na">RestartSec</span><span class="o">=</span><span class="s">5</span>
+
+<span class="k">[Install]</span>
+<span class="na">WantedBy</span><span class="o">=</span><span class="s">default.target</span>
+</code></pre></div>
+<p>Put secrets such as <code>GH_TOKEN=...</code> in <code>hooks.env</code>, readable only by you. A
+restart is safe: the runner picks up from each hook's saved place.</p>
+<h3 id="operating-queued-hooks">Operating queued hooks<a class="headerlink" href="#operating-queued-hooks" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>rig hooks status [--json] [--repo &lt;dir&gt;]
+rig hooks retry &lt;hook&gt; [--repo &lt;dir&gt;]
+rig hooks skip &lt;hook&gt; &lt;event&gt; [--repo &lt;dir&gt;]
+rig hooks init &lt;hook&gt; [--json] [--repo &lt;dir&gt;]
+</code></pre></div>
+<ul>
+<li><strong><code>rig hooks status</code></strong> prints one line per queued hook, such as
+  <code>report: runner running (pid 412, last heartbeat ...), started, 1 parked, 2 pending (oldest 2026-11-29T09:00:00Z)</code>,
+  then one line per parked event: task, event id, attempts and the last error.
+  <code>runner none</code> means no live runner. Each line ends with the hook's pending
+  work: <code>, &lt;n&gt; pending (oldest &lt;time&gt;)</code>, or <code>, 0 pending</code>. Pending events are
+  the ones after the hook's saved place that it matches and that are not parked;
+  with no saved place, <code>from: start</code> counts every matching event and
+  <code>from: now</code> counts 0. A hook with parked events counts as started even with no
+  saved place. <code>--json</code> prints <code>{"hooks": [...]}</code>, and each hook has
+  <code>"pending": {"count": n, "oldest": "&lt;RFC 3339&gt;"}</code>, with <code>oldest</code> left out when
+  <code>count</code> is 0. Status reads only; it takes no lease and writes nothing.</li>
+<li><strong><code>rig hooks retry &lt;hook&gt;</code></strong> releases every event parked for that hook so the
+  runner tries them again, with fresh attempts. It prints
+  <code>&lt;hook&gt;: released &lt;n&gt; parked events</code>.</li>
+<li><strong><code>rig hooks skip &lt;hook&gt; &lt;event&gt;</code></strong> drops one parked event for good: that hook
+  never receives it, and the task's later events follow. <strong>Stop the hook's
+  runner first.</strong> <code>skip</code> refuses while a live runner holds the hook's lease,
+  because the runner would undo it. With no saved place it starts from where
+  the hook's <code>from</code> says, so a <code>from: now</code> hook never replays history. An
+  unknown hook, or an inline hook, exits 1, as <code>retry</code> does.</li>
+<li><strong><code>rig hooks init &lt;hook&gt;</code></strong> saves a <code>from: now</code> hook's place at the current
+  tips, so every event written after it is delivered. It prints
+  <code>&lt;hook&gt;: cursor set at the current tips</code> and exits 0. Run it when you add the
+  hook, before the events you want delivered. It exits 1, and changes nothing,
+  when the hook already has a place (<code>&lt;hook&gt; already has a cursor; it delivers
+  from there</code>), when it is <code>from: start</code> (it needs no init), and for an unknown
+  or inline hook. <code>--json</code> prints the result as one object. It takes no lease
+  and runs no program.</li>
+</ul>
 <h2 id="rig-events">rig events<a class="headerlink" href="#rig-events" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>rig events [--since &lt;file&gt; | --cursor-file &lt;file&gt;] [--from-start] [--follow] [--json] [--repo &lt;dir&gt;]
 </code></pre></div>
@@ -1129,25 +1451,58 @@ cursor.</p>
   while you were busy is seen on the next scan.</li>
 <li><strong>Held logs.</strong> If a task's log has lines this rig cannot read (written by a
   newer rig), the feed does not advance past that task and prints
-  <code>rig events: &lt;task&gt; held: &lt;n&gt; unreadable lines in its log</code> on standard error.
-  After you upgrade, the events are delivered. They are never skipped silently.</li>
+  <code>rig events: &lt;task&gt; held: &lt;n&gt; unreadable lines in its log</code> on standard error,
+  once when the log becomes held. A held log stays held until it can be read:
+  after you upgrade, the events are delivered and
+  <code>rig events: &lt;task&gt; no longer held</code> is printed once. They are never skipped
+  silently. <code>rig hooks deliver</code> warns the same way, once for each hook.</li>
 <li><strong>Order.</strong> Each task's events come in order. There is no order across tasks.</li>
 <li><strong>Delivery.</strong> At least once across a crash between printing and saving. Use
   the event <code>id</code> to deduplicate.</li>
+</ul>
+<h2 id="--once-make-a-write-safe-to-repeat"><code>--once</code>: make a write safe to repeat<a class="headerlink" href="#--once-make-a-write-safe-to-repeat" title="Permanent link">&para;</a></h2>
+<p>A queued hook can run twice for one event, and a hook that writes back with
+<code>rig</code> would then write twice. <code>--once &lt;k&gt;</code> makes the write happen once:</p>
+<div class="highlight"><pre><span></span><code>rig note add "$RIG_HOOK_TASK" --kind note --text "preview up" --once preview-1
+</code></pre></div>
+<p>The first run writes the event and stamps it with the key <code>&lt;k&gt;</code>. A later run
+with the same key for the same task writes nothing and succeeds. It prints
+<code>repeat: --once &lt;k&gt; already recorded</code>, or with <code>--json</code>
+<code>{"repeat":true,"once":"&lt;k&gt;"}</code>. The key marks that a command <strong>finished</strong>, not
+that it started: a command that failed part-way is not stamped, so running it
+again finishes the job. A <code>rig tracker report</code> that sent only one of its two
+parts (status and comment) is not stamped, and <code>rig task link</code> is one stamped
+write.</p>
+<p>Keys are per task for every command except <code>rig task new</code>, which checks the key
+across every task in the repository: the same key on two different <code>task new</code>
+calls is a repeat. A key must not be empty or contain control characters.</p>
+<ul>
+<li><strong>Commands that take it:</strong> <code>rig task new</code>, <code>edit</code>, <code>parent</code>, <code>link</code>, <code>unlink</code>,
+  <code>move</code>, <code>set</code> and <code>count</code>; <code>rig finding add</code> and <code>set</code>; <code>rig note add</code>; and
+  <code>rig tracker report</code>. <code>rig tracker pull</code>, <code>push</code> and <code>refresh</code> do not.</li>
+<li><strong>Inside a hook,</strong> with no <code>--once</code>, rig makes a key from the hook's name, the
+  event id, the command and its arguments, so a hook that runs twice for one
+  event repeats its writes as no-ops. Pass <code>--once</code> to choose your own key.</li>
+<li><strong>Reports are at least once.</strong> The runner delivers at least once, so a
+  <code>rig tracker report</code> made from a queued hook can still send twice if a crash
+  falls after the send and before the stamp. The tracker may see a duplicate
+  comment; nothing is lost.</li>
 </ul>
 <h2 id="known-limits">Known limits<a class="headerlink" href="#known-limits" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>rig tracker</code> commands run no inline hooks.</strong> Every <code>rig tracker</code> command,
   including single-task <code>report</code> and <code>push</code>, opens the store without hooks, so
-  no hook fires for the events it writes. <code>pull</code>, <code>refresh</code>, <code>report</code> and <code>push</code>
-  can write to many tasks in one run, and a 1-second hook would turn a 500-task
-  sync into minutes. The <code>tracker-sync</code>, <code>tracker-report</code> and <code>tracker-push</code>
-  events are seen only by <code>rig events</code>.</li>
+  no inline hook fires for the events it writes. <code>pull</code>, <code>refresh</code>, <code>report</code> and
+  <code>push</code> can write to many tasks in one run, and a 1-second hook would turn a
+  500-task sync into minutes. The <code>tracker-sync</code>, <code>tracker-report</code> and
+  <code>tracker-push</code> events are seen by <code>rig events</code> and by queued hooks.</li>
 <li><strong>A state change that writes nothing fires nothing.</strong> When a commit lands on a
   task bound to a sha, the task is read as back in <code>implementing</code> and nothing is
   written. No hook sees it.</li>
-<li><strong>Hooks are best-effort.</strong> A failed or timed-out hook is reported once and not
-  retried. Queued, retried delivery is planned for 0.8.0.</li>
+<li><strong>Inline hooks are best-effort.</strong> A failed or timed-out inline hook is
+  reported once and not retried. Use a queued hook for delivery that retries.</li>
+<li><strong>Queued hooks need a runner you start.</strong> Nothing is delivered while none is
+  running (see <a href="#the-runner">The runner</a>).</li>
 <li><strong>No hook can change a command's exit code.</strong></li>
 </ul>
 

@@ -516,6 +516,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../hooks/" class="md-nav__link">
         
   
@@ -753,10 +780,11 @@ has to recognise one in arbitrary shell.</p>
   internal/forge/       port: Forge interface, PullRequest, Check
   internal/store/       port: Store interface (phase 2)
   internal/tracker/     port: Tracker interface (phase 3); adapters in
-                        exec/, jira/, github/, gitlab/, fake/
+                        exec/, jira/, github/, gitlab/; trackertest/ holds the
+                        contract test and the in-memory double
   internal/forge/github adapter: runs `gh … --json`
   internal/forge/gitlab adapter: runs `glab`
-  internal/forge/fake   adapter: in memory, for tests
+  internal/forge/forgetest in-memory double, for tests
   internal/git/         rev-parse, push, worktree list, merge-tree
   internal/proc/        shell-free, time-limited subprocess
   internal/config/      .claude/rig.json
@@ -839,7 +867,7 @@ anything in the tables below raises the major version.</p>
 <td>0 updated, or already current (with <code>--check</code>: no newer release, or the target is before 0.5.2); 1 refused (the latest release is older than the running rig, <code>--to</code> names a version before 0.5.2 or one that is not a version, or the binary's directory is not writable, or another update is in progress), or with <code>--check</code> a newer release exists; 2 a usage error (an extra argument, an unknown flag, or <code>--to</code> with no value), a network error, a failed check, or with <code>--check</code> a <code>--to</code> that is not a version</td>
 </tr>
 <tr>
-<td><code>rig push &lt;task-id\|branch&gt; [--worktree &lt;path&gt;]</code></td>
+<td><code>rig push &lt;task\|branch&gt; [--worktree &lt;path&gt;]</code></td>
 <td>0 pushed; 1 git ran and the push failed; 2 refused, git push never started</td>
 </tr>
 <tr>
@@ -899,12 +927,12 @@ anything in the tables below raises the major version.</p>
 <td>0; 1 the task is not linked; 2 on any error</td>
 </tr>
 <tr>
-<td><code>rig task start &lt;slug&gt; [--task-file &lt;path&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0 made; 1 refused (no task file, or the path or branch is taken), nothing created; 2 usage or any other error, and what was half made is removed again</td>
+<td><code>rig task start &lt;task&gt; [--task-file &lt;path&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 made; 1 refused (no task file and no <code>owns</code> field, or the path or branch is taken), nothing created; 2 usage or any other error, and what was half made is removed again</td>
 </tr>
 <tr>
 <td><code>rig task finish &lt;task&gt; --sha &lt;sha&gt; [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0 merged (the worktree is kept, with the reason, when it could not be removed); 1 refused, or a merge conflict that was aborted, nothing changed; 2 usage or any other error</td>
+<td>0 merged (the worktree is kept, with the reason, when it could not be removed); 1 refused, or a merge conflict that was aborted, nothing changed; 2 usage (<code>&lt;sha&gt;</code> must be the full commit id, 40 or 64 lowercase hex; a branch name, <code>HEAD</code> or an abbreviated id is refused) or any other error</td>
 </tr>
 <tr>
 <td><code>rig task move &lt;task&gt; &lt;state&gt; [--sha &lt;sha&gt;] [--pr &lt;n&gt;] [--reason &lt;text&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
@@ -917,6 +945,10 @@ anything in the tables below raises the major version.</p>
 <tr>
 <td><code>rig task count &lt;task&gt; &lt;counter&gt; [--json] [--repo &lt;dir&gt;]</code></td>
 <td>0; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig task drop &lt;task&gt; --reason &lt;text&gt; [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>as <code>rig task move</code> to the workflow's drop state: 0 moved; 1 refused (no drop state, no transition into it, or a gate), nothing written; 2 on any error, including no <code>--reason</code></td>
 </tr>
 <tr>
 <td><code>rig task is &lt;task&gt; &lt;state&gt; [--repo &lt;dir&gt;]</code></td>
@@ -955,6 +987,18 @@ anything in the tables below raises the major version.</p>
 <td>0 valid; 1 invalid; 2 on any error</td>
 </tr>
 <tr>
+<td><code>rig workflow explain [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0; 2 invalid file or any error</td>
+</tr>
+<tr>
+<td><code>rig workflow try [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 every move can be taken, every state is reached and none is a dead end; 1 a move is unreachable, a state has no move reaching it or a non-final state has no way out; 2 on any error. Gates that need the outside world are assumed to pass and reported as <code>assumed</code></td>
+</tr>
+<tr>
+<td><code>rig workflow diff &lt;file&gt; [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 no task stranded; 1 some task stranded; 2 on any error</td>
+</tr>
+<tr>
 <td><code>rig next [--who agent\|human] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
 <td>0; 2 on any error</td>
 </tr>
@@ -987,12 +1031,12 @@ anything in the tables below raises the major version.</p>
 <td>0; 2 on any error, and at the end if any task failed (the others are still refreshed)</td>
 </tr>
 <tr>
-<td><code>rig tracker report &lt;task&gt; [--status] [--comment pr\|state\|summary] [--include findings\|notes]… [--dry-run] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0, also when an earlier report already sent the same (skipped); 1 the task's state has no <code>tracker.report.status</code> entry, the tracker has no transition to that status, or <code>--comment pr</code> and the task has no pull request, with nothing sent; 2 on any other error, including no tracker, an unlinked task, and a comment that failed after the status was sent (the status is recorded)</td>
+<td><code>rig tracker report &lt;task&gt; [--status] [--comment pr\|state\|summary] [--include findings\|notes]… [--dry-run] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--if-linked] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0, also when an earlier report already sent the same (skipped), and with <code>--if-linked</code> when the task has no tracker link or the repository has no tracker (nothing sent, nothing written); 1 the task's state has no <code>tracker.report.status</code> entry, the tracker has no transition to that status, or <code>--comment pr</code> and the task has no pull request, with nothing sent; 2 on any other error, including no tracker, an unlinked task, and a comment that failed after the status was sent (the status is recorded)</td>
 </tr>
 <tr>
 <td><code>rig tracker push &lt;task&gt; [--tree] [--dry-run] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0 pushed, or nothing to push (every selected task already linked); 1 refused before anything is created: a type outside <code>tracker.push.types</code>, a depth beyond <code>tracker.push.levels</code>, a type the tracker lacks or places not below its parent's, an unlinked parent not in the run, a tracker that cannot create; 2 on any other error, including a create that failed part way (what was made stays linked)</td>
+<td>0 pushed, or nothing to push (every selected task already linked, and no linked child still waits to be attached to its parent); 1 refused before anything is created: a type outside <code>tracker.push.types</code>, a depth beyond <code>tracker.push.levels</code>, a type the tracker lacks or places not below its parent's, an unlinked parent not in the run, a tracker that cannot create; 2 on any other error, including a create that failed part way (what was made stays linked) and a linked child whose parent attach is still incomplete or cannot be confirmed</td>
 </tr>
 <tr>
 <td><code>rig tracker show &lt;key&gt; [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1001,6 +1045,34 @@ anything in the tables below raises the major version.</p>
 <tr>
 <td><code>rig tracker status [--json] [--repo &lt;dir&gt;]</code></td>
 <td>0, also when the login does not work (it says so); 2 on any other error</td>
+</tr>
+<tr>
+<td><code>rig hooks start [--json] [--] &lt;cmd&gt; [args...]</code></td>
+<td>0; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig hooks deliver [--follow \| --json] [--repo &lt;dir&gt;]</code></td>
+<td>one-shot: 0 nothing parked or skipped; 1 at least one event parked or skipped; 2 on any error (2 wins); <code>--follow</code> with <code>--json</code> is 2</td>
+</tr>
+<tr>
+<td><code>rig hooks status [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig hooks retry &lt;hook&gt; [--repo &lt;dir&gt;]</code></td>
+<td>0; 1 an unknown or inline hook; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig hooks skip &lt;hook&gt; &lt;event&gt; [--repo &lt;dir&gt;]</code></td>
+<td>0; 1 an unknown or inline hook, no such parked event, or a live runner holds the hook; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig hooks init &lt;hook&gt; [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 saved at the current tips; 1 an unknown or inline hook, one that already has a cursor, or a <code>from: start</code> hook; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig init --template &lt;name&gt; [--out &lt;file&gt;] [--force] [--json]</code></td>
+<td>0 written; 1 the file exists and no <code>--force</code>; 2 no or unknown template, an invalid result, or any other error</td>
 </tr>
 <tr>
 <td><code>rig login</code></td>
@@ -1088,10 +1160,17 @@ plus <code>RIG_ACTOR=hook:&lt;name&gt;</code> and <code>RIG_HOOK_*</code>. The f
 <li><code>rig task start</code>, on success, exactly four lines, with these paddings:</li>
 </ul>
 <div class="highlight"><pre><span></span><code>WORKTREE: &lt;worktree path&gt;
-BRANCH:   task/&lt;slug&gt;
+BRANCH:   &lt;branch&gt;
 BASE:     &lt;base branch&gt; @ &lt;short sha&gt; (&lt;local|origin/&lt;base branch&gt;&gt;)
 OWNS:     enforced from &lt;task file path&gt;
 </code></pre></div>
+<p><code>&lt;branch&gt;</code> is <code>task/&lt;slug&gt;</code> for a task with a <code>&lt;slug&gt;.md</code> task file, and for a
+  name the store does not know. A store task with no such file starts on the
+  branch it records, else the workflow's template branch (for example
+  <code>task/&lt;short&gt;-&lt;slug&gt;</code>): the one <code>rig task show</code> prints. <code>OWNS</code> names the
+  task file, or, for a store task with no file but an <code>owns</code> field, a
+  generated file in the worktree's git directory. <code>&lt;task&gt;</code> is any handle the
+  store knows (id, short id or slug).</p>
 <p>The base branch is <code>origin</code>'s default branch, else <code>main</code>, <code>master</code>,
   <code>trunk</code> or <code>develop</code>, else the current branch. The task starts from the
   newer of local <code>&lt;base&gt;</code> and <code>origin/&lt;base&gt;</code>, and BASE names the one used:
@@ -1229,8 +1308,16 @@ there is none) and <code>external</code> (absent when the task is not linked):</
   payload?}</code>. <code>task</code> is the task's short id. <code>status</code> is <code>created</code>, <code>linked</code>
   (an earlier push's issue, found by its marker), <code>created-with-error</code> (the
   issue exists and is linked, but the create reported an error), <code>skipped</code>
-  (the task was already linked), <code>would-create</code> (<code>--dry-run</code>) or <code>not-pushed</code>
-  (the run stopped before it; the first has <code>error</code>). <code>payload</code> is on
+  (the task was already linked and needs nothing), <code>created-not-attached</code> (the
+  issue was made and linked but attaching it to its parent failed), <code>verified</code>
+  (a retry found the child already under its parent and recorded it),
+  <code>attached</code> (a retry attached the child and read it back), <code>attach-failed</code>
+  (a retry's attach failed, or the tracker cannot attach), <code>not-verified</code> (the
+  attach was sent but the read-back failed or did not show the parent),
+  <code>wrong-parent</code> (the child is under another parent on the tracker; rig does not
+  move it), <code>would-verify</code> (<code>--dry-run</code> of a retry), <code>would-create</code>
+  (<code>--dry-run</code>) or <code>not-pushed</code> (the run stopped before it; the first has
+  <code>error</code>). <code>payload</code> is on
   <code>--dry-run</code> only: <code>{type?, title, body, acceptance?, labels, parentKey?}</code>,
   exactly what a real run would send.</li>
 <li><code>rig tracker show --json</code> is the issue: <code>{key, url, title, description,
@@ -1252,11 +1339,22 @@ descendants, parents first, then links each task to its issue. See
 <li>Only the task's <code>type</code>, title, body, acceptance criteria (Jira, and only with
   <code>tracker.jira.acceptanceField</code>), a parent issue key and one marker label
   leave the machine. Nothing else of the task does.</li>
-<li>A linked task is skipped, so a re-run never creates a second issue. One task
+<li>A linked task is never created again, so a re-run never makes a second issue.
+  It is skipped unless rig made the link and the parent attach is still
+  pending; then the push resumes that attach (read back, attach if needed,
+  record <code>parentKey</code>) and creates nothing. A link made by hand, by
+  <code>rig task link</code>, is skipped. One task
   is created at a time; the first failure stops the run and exits 2, and the
   rest are listed as <code>not-pushed</code>.</li>
 <li>Before each create rig writes a <code>tracker-push</code> event
-  <code>{marker, kind, host?, project?}</code> (the marker label and the tracker). A task
+  <code>{marker, kind, host?, project?}</code> (the marker label and the tracker). After
+  the create, or after a link found by marker, rig writes a second
+  <code>tracker-push</code> record with <code>key</code> (the issue) and <code>parent</code> (the parent the
+  attach is confirmed under) or <code>attach</code> (the parent it still has to be
+  attached to). Rig owns a link only when a keyed record names its key and
+  carries the stamp of the link event (sequence one higher, same time). On
+  replay a keyed record with <code>parent</code> sets the link's <code>parentKey</code> if the link
+  has the same kind, host and key. An unkeyed record is the intent. A task
   with that event and no link may already have an issue: the next push
   searches the tracker for the marker, and links what it finds instead of
   creating. A task's lock file under the git common directory
@@ -1306,7 +1404,12 @@ state</code>.</p>
   skipped nothing is sent, no event is written, and the output says <code>skipped</code>
   (<code>"skipped": true</code> in JSON). <code>skipped</code> means the repeat check dropped a part:
   when the tracker's capabilities alone empty the request, the run exits 0 with
-  the warnings and the normal (or dry-run) line, and <code>skipped</code> is false.</li>
+  the warnings and the normal (or dry-run) line, and <code>skipped</code> is false.
+  <code>--if-linked</code> is a different skip: for a task with no tracker link, or a
+  repository with no tracker, it sends nothing, writes no event and exits 0,
+  printing <code>skipped: &lt;slug&gt; is not linked</code> or <code>skipped: no tracker configured</code>.
+  With <code>--json</code> it prints <code>{"skipReason": "not linked"}</code> or <code>{"skipReason":
+  "no tracker"}</code> and does not set <code>skipped</code>, which stays the boolean above.</li>
 <li><code>--dry-run</code> calls no tracker method that writes, and writes nothing; it prints
   <code>status: &lt;name&gt;</code> and <code>comment (&lt;kind&gt;):</code> followed by the exact body a real run
   would send, with the same skip rules and warnings applied (a tracker that
@@ -1420,7 +1523,7 @@ least one check, else <code>none</code>.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>rig push &lt;task-id\|branch&gt; [--worktree &lt;path&gt;]</code></td>
+<td><code>rig push &lt;task\|branch&gt; [--worktree &lt;path&gt;]</code></td>
 <td>Pushes one loop branch to <code>origin</code></td>
 <td>0 pushed, 1 rejected by the remote, 2 refused</td>
 </tr>
@@ -1446,18 +1549,29 @@ least one check, else <code>none</code>.</p>
 </tr>
 </tbody>
 </table>
-<p><strong><code>rig push</code> is the security-relevant command.</strong> It resolves a task id to its
-branch (<code>task/&lt;id&gt;-&lt;slug&gt;</code>, the slug taken from <code>docs/plan/tasks/&lt;id&gt;-*.md</code>,
-the same lookup as <code>derive_slug</code> in <code>scripts/_wt-common.sh</code>). It then refuses,
-with exit 2 and without running git, anything that is not a plain branch name
-under a configured prefix: a refspec (<code>a:b</code>), a <code>+</code> prefix, a <code>..</code> segment, a
-tag, any force or delete flag, and any unknown flag. What remains is run as
+<p><strong><code>rig push</code> is the security-relevant command.</strong> It resolves a task to its
+branch, trying in order: (1) a task in the store that matches the target
+exactly (id, short id or slug): <code>task/&lt;slug&gt;</code> when it has a task file named
+<code>&lt;slug&gt;.md</code>, else its recorded branch, else the workflow's template branch,
+else <code>task/&lt;slug&gt;</code>; (2) a task file named exactly <code>&lt;target&gt;.md</code>:
+<code>task/&lt;target&gt;</code>; (3) the prefix lookup, <code>task/&lt;target&gt;-&lt;slug&gt;</code> from
+<code>docs/plan/tasks/&lt;target&gt;-*.md</code> (the same lookup as <code>derive_slug</code> in
+<code>scripts/_wt-common.sh</code>), then a local <code>task/&lt;target&gt;-*</code> branch. A store match
+that is ambiguous (two tasks share the slug) falls through to step 2: if
+<code>&lt;target&gt;.md</code> exists the push is <code>task/&lt;target&gt;</code>, otherwise it is refused with
+exit 2 naming the ambiguity. Any other store error is exit 2; a repository with
+no store yet skips step 1. A target with a <code>/</code> is a branch name and skips
+this resolution. The result then goes through the checks below, unchanged. It
+refuses, with exit 2 and without running git, anything that is not a plain
+branch name under a configured prefix: a refspec (<code>a:b</code>), a <code>+</code> prefix, a <code>..</code>
+segment, a tag, any force or delete flag, and any unknown flag. What remains is
+run as
 <code>git -C &lt;worktree&gt; push -u origin &lt;branch&gt;:&lt;branch&gt;</code> — an argument vector, so
 there is nothing for a shell to reinterpret.</p>
 <p><strong><code>rig pr wait</code> keeps the contract of <code>scripts/ci-wait.sh</code></strong>, so callers do not
 change: the same exit codes, <code>CI green: PR #N</code> as the only line when green, the
 failed checks and a 40-line log tail when red, and <code>CI_WAIT_TIMEOUT</code> (seconds,
-default 1800). <code>ci-wait.sh</code> becomes a wrapper that execs <code>rig pr wait</code>.</p>
+default 3600). <code>ci-wait.sh</code> becomes a wrapper that execs <code>rig pr wait</code>.</p>
 <p><strong><code>rig status</code></strong> prints one line per open pull request in the format
 <code>commands/status.md</code> already uses:
 <code>#N  red|running|green|none  branch  title [conflict] [draft]</code>.</p>

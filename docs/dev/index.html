@@ -537,6 +537,33 @@
   
   
     <li class="md-nav__item">
+      <a href="conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="hooks/" class="md-nav__link">
         
   
@@ -748,7 +775,7 @@ steps many times a day, but it does not depend on any particular loop.</p>
   <a href="workflows/">docs/workflows.md</a>.</li>
 </ul>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<p>rig needs Go 1.24 or later, <code>git</code>, and <code>gh</code> (GitHub) or <code>glab</code> (GitLab).</p>
+<p>rig needs Go 1.27 or later, <code>git</code>, and <code>gh</code> (GitHub) or <code>glab</code> (GitLab).</p>
 <div class="highlight"><pre><span></span><code>go<span class="w"> </span>install<span class="w"> </span>github.com/AindriuB/rig/cmd/rig@latest
 </code></pre></div>
 <p>Release binaries for five platforms, with a <code>SHA256SUMS</code> file and its
@@ -784,7 +811,7 @@ never changes the command's exit code. It does nothing in CI (<code>CI</code> se
 stderr is not a terminal, with <code>--json</code>, for <code>rig update</code> and <code>rig version</code>,
 and when the check cannot reach GitHub within 2 seconds.</p>
 <h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>rig push &lt;task-id|branch&gt; [--worktree &lt;path&gt;]
+<div class="highlight"><pre><span></span><code>rig push &lt;task|branch&gt; [--worktree &lt;path&gt;]
 rig pr view [&lt;pr|branch&gt; | --task &lt;id&gt;] [--json] [--repo &lt;dir&gt;]
 rig pr list [--mine] [--head &lt;branch&gt;] [--state open|closed|merged] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]
 rig pr checks [&lt;pr|branch&gt; | --task &lt;id&gt;] [--json] [--repo &lt;dir&gt;]
@@ -802,10 +829,11 @@ rig task unlink &lt;task&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;
 rig task move &lt;task&gt; &lt;state&gt; [--sha &lt;sha&gt;] [--pr &lt;n&gt;] [--reason &lt;text&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig task set &lt;task&gt; --field &lt;name&gt;=&lt;value&gt;... [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig task count &lt;task&gt; &lt;counter&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task start &lt;slug&gt; [--task-file &lt;path&gt;] [--json] [--repo &lt;dir&gt;]
+rig task start &lt;task&gt; [--task-file &lt;path&gt;] [--json] [--repo &lt;dir&gt;]
 rig task finish &lt;task&gt; --sha &lt;sha&gt; [--json] [--repo &lt;dir&gt;]
 rig task is &lt;task&gt; &lt;state&gt; [--repo &lt;dir&gt;]
 rig task log &lt;task&gt; [--json] [--repo &lt;dir&gt;]
+rig task drop &lt;task&gt; --reason &lt;text&gt; [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
 rig finding add &lt;task&gt; --severity &lt;sev&gt; --summary &lt;text&gt; [--path &lt;p[:line]&gt;] [--key &lt;k&gt;] [--field &lt;name&gt;=&lt;value&gt;]... [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig finding list &lt;task&gt; [--status &lt;s&gt;]... [--blocking] [--json] [--repo &lt;dir&gt;]
 rig finding set &lt;task&gt; &lt;finding&gt; --status &lt;s&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
@@ -813,6 +841,9 @@ rig note add [&lt;task&gt;] --kind &lt;k&gt; --text &lt;text&gt; [--actor &lt;na
 rig note list [&lt;task&gt;] [--kind &lt;k&gt;] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]
 rig workflow show [--json] [--repo &lt;dir&gt;]
 rig workflow validate [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
+rig workflow explain [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
+rig workflow try [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
+rig workflow diff &lt;file&gt; [--json] [--repo &lt;dir&gt;]
 rig next [--who agent|human] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]
 rig context &lt;task&gt; [--budget &lt;tokens&gt;] [--format &lt;text|json|markdown&gt; | --json | --markdown] [--repo &lt;dir&gt;]
 rig config get &lt;key&gt; [--global|--repo|--local] [--json]
@@ -822,7 +853,7 @@ rig config list [--global|--repo|--local] [--show-origin] [--json]
 rig tracker pull &lt;key&gt; | --query &lt;q&gt; | --label &lt;l&gt; [--children[=&lt;depth&gt;]] [--limit &lt;n&gt;] [--state &lt;s&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig tracker push &lt;task&gt; [--tree] [--dry-run] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig tracker refresh [&lt;task&gt; | --all] [--dry-run] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig tracker report &lt;task&gt; [--status] [--comment pr|state|summary] [--include findings|notes]... [--dry-run] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
+rig tracker report &lt;task&gt; [--status] [--comment pr|state|summary] [--include findings|notes]... [--dry-run] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--if-linked] [--json] [--repo &lt;dir&gt;]
 rig tracker show &lt;key&gt; [--json] [--repo &lt;dir&gt;]
 rig tracker status [--json] [--repo &lt;dir&gt;]
 rig login                                  (the forge, then Jira when tracker.kind is jira)
@@ -832,8 +863,21 @@ rig logout &lt;service&gt; [--url &lt;site&gt;] [--repo]   (jira; github and git
 rig version
 rig events [--since &lt;file&gt; | --cursor-file &lt;file&gt;] [--from-start] [--follow] [--json] [--repo &lt;dir&gt;]
 rig hooks start [--json] [--] &lt;cmd&gt; [args...]
+rig hooks deliver [--follow | --json] [--repo &lt;dir&gt;]
+rig hooks status [--json] [--repo &lt;dir&gt;]
+rig hooks retry &lt;hook&gt; [--repo &lt;dir&gt;]
+rig hooks skip &lt;hook&gt; &lt;event&gt; [--repo &lt;dir&gt;]
+rig hooks init &lt;hook&gt; [--json] [--repo &lt;dir&gt;]
+rig init --template &lt;name&gt; [--out &lt;file&gt;] [--force] [--json]
 rig update [--check] [--to &lt;version&gt;] [--json]
+rig help [&lt;command&gt; | --all]
 </code></pre></div>
+<p><code>rig help</code>, <code>rig -h</code> and <code>rig --help</code> print one line per command, under topic
+headings. <code>rig help &lt;command&gt;</code> and <code>rig &lt;command&gt; --help</code> print that command's
+forms, for example <code>rig help task</code>. <code>rig help --all</code> prints every form with its
+flags; its text is the stable full list for scripts. Bare <code>rig</code>, and a command
+group such as <code>rig task</code> with no subcommand, print the same help to stderr and
+exit 2.</p>
 <p><code>--actor &lt;name&gt;</code> (alias <code>--role &lt;name&gt;</code>) is accepted by the commands above that
 write the store, and by no other. It sets the actor recorded on each event the
 command writes: a label for the audit trail, not authentication. The actor is
@@ -850,8 +894,8 @@ is trimmed; an empty one, one with a control character, or <code>--actor</code> 
 </thead>
 <tbody>
 <tr>
-<td><code>rig push</code></td>
-<td>Pushes one branch to <code>origin</code>. A task id such as <code>07</code> resolves to <code>task/07-&lt;slug&gt;</code>.</td>
+<td><code>rig push &lt;task\|branch&gt;</code></td>
+<td>Pushes one branch to <code>origin</code>. A task resolves to its branch: a task in the store (by slug, short id or id) to <code>task/&lt;slug&gt;</code> when a task file <code>&lt;slug&gt;.md</code> exists, else to the branch recorded on the task, a task file named exactly <code>&lt;task&gt;.md</code> to <code>task/&lt;task&gt;</code>, and last the old prefix lookup, so <code>07</code> still resolves to <code>task/07-&lt;slug&gt;</code>. A literal branch name is pushed as it is.</td>
 <td>0 pushed; 1 the push failed; 2 refused, git never ran</td>
 </tr>
 <tr>
@@ -885,6 +929,11 @@ is trimmed; an empty one, one with a control character, or <code>--actor</code> 
 <td>as <code>rig task</code></td>
 </tr>
 <tr>
+<td><code>rig task drop &lt;task&gt; --reason &lt;text&gt;</code></td>
+<td>Ends a task that will not be merged, by moving it to the workflow's drop state (<code>"drop": true</code>, in <code>basic</code> it is <code>dropped</code>). It is <code>rig task move &lt;task&gt; &lt;drop-state&gt; --reason &lt;text&gt;</code>, with the same gates, hooks and output. With no drop state it is refused.</td>
+<td>as <code>rig task move</code>: 0; 1 refused, nothing written; 2 on any error, and no <code>--reason</code></td>
+</tr>
+<tr>
 <td><code>rig task parent &lt;task&gt; &lt;parent\|none&gt;</code></td>
 <td>Sets or clears a task's parent. A missing parent or a cycle is refused.</td>
 <td>0; 1 refused, nothing written; 2 on any error</td>
@@ -900,8 +949,8 @@ is trimmed; an empty one, one with a control character, or <code>--actor</code> 
 <td>0; 1 refused (issue already linked; task not linked); 2 on any error</td>
 </tr>
 <tr>
-<td><code>rig task start &lt;slug&gt;</code>, <code>rig task finish &lt;task&gt; --sha &lt;sha&gt;</code></td>
-<td><code>start</code> makes a git worktree and branch <code>task/&lt;slug&gt;</code> for a task file and ties the worktree to it. <code>finish</code> merges exactly the verified commit into the default branch and removes the worktree.</td>
+<td><code>rig task start &lt;task&gt;</code>, <code>rig task finish &lt;task&gt; --sha &lt;sha&gt;</code></td>
+<td><code>start</code> makes a git worktree and branch for a task and ties the worktree to a task file. A store task starts on <code>task/&lt;slug&gt;</code> when it has a <code>&lt;slug&gt;.md</code> task file, and otherwise on the branch it records (for example <code>task/&lt;short&gt;-&lt;slug&gt;</code>); a name the store does not know starts on <code>task/&lt;name&gt;</code>. With no task file and no <code>owns</code> field it is refused.  <code>finish</code> merges exactly the verified commit, given as its full id, into the default branch and removes the worktree.</td>
 <td>0; 1 refused, nothing changed (a merge conflict is aborted); 2 on any error</td>
 </tr>
 <tr>
@@ -921,18 +970,23 @@ is trimmed; an empty one, one with a control character, or <code>--actor</code> 
 </tr>
 <tr>
 <td><code>rig tracker report</code></td>
-<td>Sends a linked task's progress to its issue: a status from the workflow's <code>tracker.report.status</code>, then a comment (<code>pr</code>, <code>state</code> or <code>summary</code>; findings and notes only with <code>--include</code>). With neither <code>--status</code> nor <code>--comment</code> it sends the status and a <code>state</code> comment. Each send is recorded in a <code>tracker-report</code> event (the status as <code>from</code>, <code>to</code> and the requested <code>asked</code>). A repeat that changes nothing is skipped; <code>--dry-run</code> prints what would be sent.</td>
+<td>Sends a linked task's progress to its issue: a status from the workflow's <code>tracker.report.status</code>, then a comment (<code>pr</code>, <code>state</code> or <code>summary</code>; findings and notes only with <code>--include</code>). With neither <code>--status</code> nor <code>--comment</code> it sends the status and a <code>state</code> comment. Each send is recorded in a <code>tracker-report</code> event (the status as <code>from</code>, <code>to</code> and the requested <code>asked</code>). A repeat that changes nothing is skipped; <code>--dry-run</code> prints what would be sent. With <code>--if-linked</code>, a task with no tracker link, or a repository with no tracker, sends nothing and exits 0 (<code>--json</code> prints <code>{"skipReason": "not linked"}</code> or <code>"no tracker"</code>).</td>
 <td>0; 1 no status mapped for the state, no such transition, or no pull request for <code>--comment pr</code>, with nothing sent; 2 on any other error</td>
 </tr>
 <tr>
 <td><code>rig tracker show</code>, <code>rig tracker status</code></td>
-<td>Prints one issue; or prints the tracker kind, whether its configuration is trusted, what it supports and whether the login works, and, for Jira, whether the configured project exists. Neither writes.</td>
+<td>Prints one issue; or prints the tracker kind and the scope it came from, whether its configuration is trusted, what it supports and whether the login works, and, for Jira, whether the configured project exists. Neither writes.</td>
 <td>0; 2 on any error</td>
 </tr>
 <tr>
 <td><code>rig workflow</code></td>
-<td>Shows the workflow in effect, or checks a workflow file.</td>
-<td>0; <code>validate</code> 1 invalid; 2 on any error</td>
+<td>Shows the workflow in effect, or checks a workflow file. <code>explain</code> says in plain words what it does; <code>try</code> walks every move and reports any that cannot be taken, any state no move reaches or any state with no way out, assuming gates that need the outside world; <code>diff &lt;file&gt;</code> lists the tasks a new file would strand.</td>
+<td>0; <code>validate</code> 1 invalid; <code>try</code> 1 a move cannot be taken, a state is unreached or a dead end; <code>diff</code> 1 some task stranded; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig init --template &lt;name&gt;</code></td>
+<td>Writes a starter workflow file, <code>.rig/workflow.json</code> or <code>--out</code>, from <code>minimal</code>, <code>pr-gated</code> or <code>kit-loop</code>, and checks it. It changes no config and prints how to point rig at the file. See <a href="workflows/">docs/workflows.md</a>.</td>
+<td>0; 1 the file exists and no <code>--force</code>; 2 no or unknown template, or an error</td>
 </tr>
 <tr>
 <td><code>rig next</code>, <code>rig context</code></td>
@@ -953,6 +1007,21 @@ is trimmed; an empty one, one with a control character, or <code>--actor</code> 
 <td><code>rig hooks start</code></td>
 <td>Starts a program detached, without the <code>RIG_HOOK_*</code> variables, so long work outlives the hook that starts it. Prints its process id.</td>
 <td>0; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig hooks deliver</code></td>
+<td>Delivers queued hooks' events at least once, one worker per hook. One-shot, it exits 1 when it parked or skipped an event; <code>--json</code> lists them. <code>--follow</code> runs until interrupted. See <a href="hooks/">docs/hooks.md</a>.</td>
+<td>0 none parked or skipped; 1 some parked or skipped; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig hooks status</code>, <code>retry</code>, <code>skip</code></td>
+<td><code>status</code> shows each hook's runner, parked events and pending events; <code>retry</code> releases a hook's parked events; <code>skip</code> drops one for good.</td>
+<td>0; 1 <code>retry</code> or <code>skip</code> refused (unknown or inline hook; for <code>skip</code>, no such parked event or a live runner holds the hook); 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig hooks init &lt;hook&gt;</code></td>
+<td>Saves a <code>from: now</code> hook's place at the current tips, so events written after it are delivered.</td>
+<td>0; 1 the hook has a place, is <code>from: start</code>, or is unknown or inline; 2 on any error</td>
 </tr>
 <tr>
 <td><code>rig login</code>, <code>rig logout</code></td>
@@ -1046,7 +1115,7 @@ file as yours: do not let an agent edit it unasked.</p>
 </tr>
 <tr>
 <td><code>tracker.kind</code></td>
-<td><code>local</code>, <code>jira</code>, <code>github</code>, <code>gitlab</code> or <code>exec</code></td>
+<td><code>local</code>, <code>jira</code>, <code>github</code>, <code>gitlab</code> or <code>exec</code>; read from local or repo scope only, a global value is inert</td>
 <td><code>local</code> (no tracker)</td>
 </tr>
 <tr>
@@ -1125,8 +1194,8 @@ below it. <a href="design/">docs/design.md</a> has the full design and the phase
 planned next.</p>
 <h2 id="releasing">Releasing<a class="headerlink" href="#releasing" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Set <code>version</code> in <code>cmd/rig/version.go</code>. A new command, flag or JSON field
-   raises the minor version; a change to an existing one raises the major.</li>
+<li>Set <code>version</code> in <code>cmd/rig/version.go</code>. Which part of the version a change
+   raises is set out in <a href="release/#compatibility">docs/release.md</a>.</li>
 <li>Tag the commit <code>v&lt;version&gt;</code> and push the tag.</li>
 <li>The release workflow builds the binaries and drafts a GitHub release.</li>
 <li>When the tag is pushed, <code>release.yml</code> checks that the tag matches
