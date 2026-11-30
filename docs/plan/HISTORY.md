@@ -17,6 +17,10 @@ in the same commit.
 **Cost:** <what was hard, what was tried and abandoned, what not to retry.>
 -->
 
+## 2026-11-30 — GitHub-compatible heading anchors
+Generated mkdocs configs now set the toc `slugify` to `pymdownx.slugs.slugify` (lower case), so heading ids match GitHub's and rig's `#--once-make-a-write-safe-to-repeat` links resolve under mkdocs strict mode. This fixes the Pages workflow, which had failed on every rig-release dispatch since 2026-11-28 (run 46462972197) because the 0.8 build aborted. Task 20, PR #7.
+**Cost:** The default Python-Markdown slugify collapses `--` to `-`; do not loosen strict mode to get past it. `yaml.safe_dump` cannot emit the Python tag, so the config is written with a `SafeDumper` subclass and a marker object. Open: f-73rd (`site-src/changelog/build.py` still uses the default slugify), f-td7b (duplicate-heading suffix is `_1` where GitHub uses `-1`), f-aftw (layout nits).
+
 ## 2026-11-24 — Release dispatch live
 The owner set `RIG_SITE_DISPATCH_TOKEN` on the rig repo, so a rig release now triggers a site rebuild. Rig's `site-dispatch` workflow triggered rig-site pages run 45510354455, which deployed successfully.
 **Cost:** None; the only blocker was the owner setting the secret.
