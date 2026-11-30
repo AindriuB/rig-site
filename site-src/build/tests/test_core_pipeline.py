@@ -6,6 +6,14 @@ from pathlib import Path
 import pytest
 import yaml
 
+class _TagLoader(yaml.SafeLoader):
+    pass
+
+
+_TagLoader.add_multi_constructor(
+    "tag:yaml.org,2002:python/object/apply:",
+    lambda l, suffix, node: (suffix.rsplit(".", 1)[-1], l.construct_mapping(node, deep=True)["kwds"]))
+
 import sources
 from conftest import FIXTURES, build_fixture_rig
 
@@ -86,7 +94,7 @@ def test_core_links_rewritten_in_pages(built):
 
 
 def test_core_generated_config(built):
-    cfg = yaml.safe_load((vdir(built, "0.3") / "mkdocs.yml").read_text())
+    cfg = yaml.load((vdir(built, "0.3") / "mkdocs.yml").read_text(), Loader=_TagLoader)
     assert cfg["INHERIT"] == "theme/mkdocs.theme.yml"
     assert cfg["site_name"] == "rig" and cfg["edit_uri"] == "" and cfg["strict"] is True
     assert cfg["site_url"] == "https://aindriub.github.io/rig-site/docs/0.3/"
@@ -99,11 +107,22 @@ def test_core_generated_config(built):
     assert cfg["markdown_extensions"] == [
         "admonition", "pymdownx.details", "pymdownx.superfences", "pymdownx.highlight",
         "pymdownx.inlinehilite", "tables", "attr_list", "md_in_html",
-        {"toc": {"permalink": True}}]
+        {"toc": {"permalink": True, "slugify": ("slugify", {"case": "lower"})}}]
+
+
+def test_core_github_heading_ids(built):
+    from mkdocs.config import load_config
+    import markdown
+    cfg = load_config(str(vdir(built, "0.3") / "mkdocs.yml"))
+    assert cfg.strict is True
+    md = markdown.Markdown(extensions=cfg.markdown_extensions,
+                           extension_configs=cfg.mdx_configs)
+    html = md.convert("## `--once`: make a write safe to repeat\n")
+    assert 'id="--once-make-a-write-safe-to-repeat"' in html
 
 
 def test_core_generated_nav(built):
-    cfg = yaml.safe_load((vdir(built, "dev") / "mkdocs.yml").read_text())
+    cfg = yaml.load((vdir(built, "dev") / "mkdocs.yml").read_text(), Loader=_TagLoader)
     assert cfg["nav"] == [
         {"Overview": "index.md"}, {"The workflow file": "workflows.md"}, {"Design": "design.md"},
         {"Release notes": "release.md"}, {"Alpha": "alpha.md"}, {"Zeta": "zeta.md"}]

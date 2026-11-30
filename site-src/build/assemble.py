@@ -19,6 +19,18 @@ VALIDATION = {
               "unrecognized_links": "warn", "anchors": "warn"},
 }
 
+class _Slugify:
+    """Marker dumped as the tag mkdocs loads into pymdownx.slugs.slugify(case="lower")."""
+
+
+class _ConfigDumper(yaml.SafeDumper):
+    pass
+
+
+_ConfigDumper.add_representer(_Slugify, lambda d, _: d.represent_mapping(
+    "tag:yaml.org,2002:python/object/apply:pymdownx.slugs.slugify",
+    {"kwds": {"case": "lower"}}))
+
 MARKDOWN_EXTENSIONS = [
     "admonition",
     "pymdownx.details",
@@ -88,6 +100,12 @@ def add_dev_notice(ctx: VersionContext) -> None:
     index.write_text(DEV_NOTICE + index.read_text(encoding="utf-8"), encoding="utf-8")
 
 
+def _github_anchors(extensions: list) -> list:
+    """Give toc GitHub-style heading ids, so anchors in rig's docs resolve."""
+    return [{"toc": {**e["toc"], "slugify": _Slugify()}}
+            if isinstance(e, dict) and "toc" in e else e for e in extensions]
+
+
 def write_config(ctx: VersionContext, nav: list) -> Path:
     config = {
         "INHERIT": "theme/mkdocs.theme.yml",
@@ -99,10 +117,11 @@ def write_config(ctx: VersionContext, nav: list) -> Path:
         "validation": VALIDATION,
         "plugins": ["search"],
         "extra": {"version": {"provider": "mike"}, "generator": False},
-        "markdown_extensions": MARKDOWN_EXTENSIONS,
+        "markdown_extensions": _github_anchors(MARKDOWN_EXTENSIONS),
         "nav": nav,
     }
     path = ctx.build_dir / "mkdocs.yml"
-    path.write_text(yaml.safe_dump(config, sort_keys=False, allow_unicode=True),
+    path.write_text(yaml.dump(config, Dumper=_ConfigDumper, sort_keys=False,
+                              allow_unicode=True),
                     encoding="utf-8")
     return path
