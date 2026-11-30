@@ -40,28 +40,29 @@ def tree(repo):
 
 
 def test_root_replaced_and_stale_removed(site):
-    assert root.apply_root(site, FIX / "landing", FIX / "changelog")
+    assert root.apply_root(site, FIX / "landing", FIX / "changelog", FIX / "ecosystem")
     files = tree(site)
     assert "old.html" not in files and "gone/deep.txt" not in files
-    assert {"index.html", "assets/a.css", "changelog/index.html", ".nojekyll"} <= set(files)
+    assert {"index.html", "assets/a.css", "changelog/index.html",
+            "ecosystem/index.html", "ecosystem/rig-hq/index.html", ".nojekyll"} <= set(files)
     assert git(site, "show", "gh-pages:index.html").strip() == "<h1>new landing</h1>"
 
 
 def test_docs_untouched(site):
     before = git(site, "rev-parse", "gh-pages:docs").strip()
-    root.apply_root(site, FIX / "landing", FIX / "changelog")
+    root.apply_root(site, FIX / "landing", FIX / "changelog", FIX / "ecosystem")
     assert git(site, "rev-parse", "gh-pages:docs").strip() == before
 
 
 def test_second_run_is_noop_and_updates_replace(site, tmp_path):
-    root.apply_root(site, FIX / "landing", FIX / "changelog")
+    root.apply_root(site, FIX / "landing", FIX / "changelog", FIX / "ecosystem")
     head = git(site, "rev-parse", "gh-pages")
-    assert not root.apply_root(site, FIX / "landing", FIX / "changelog")
+    assert not root.apply_root(site, FIX / "landing", FIX / "changelog", FIX / "ecosystem")
     assert git(site, "rev-parse", "gh-pages") == head
     land = tmp_path / "land2"
     shutil.copytree(FIX / "landing", land)
     (land / "assets" / "a.css").unlink()
-    assert root.apply_root(site, land, FIX / "changelog")
+    assert root.apply_root(site, land, FIX / "changelog", FIX / "ecosystem")
     assert "assets/a.css" not in tree(site)
     assert git(site, "rev-parse", "gh-pages:docs").strip()
 
@@ -71,6 +72,6 @@ def test_creates_branch_when_missing(tmp_path):
     repo.mkdir()
     git(repo, "init", "-q", "-b", "scratch")
     git(repo, "commit", "-q", "--allow-empty", "-m", "scratch")
-    assert root.apply_root(repo, FIX / "landing", FIX / "changelog")
+    assert root.apply_root(repo, FIX / "landing", FIX / "changelog", FIX / "ecosystem")
     assert "index.html" in tree(repo)
     assert git(repo, "rev-parse", "--abbrev-ref", "HEAD").strip() == "scratch"
