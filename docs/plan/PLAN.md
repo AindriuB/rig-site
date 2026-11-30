@@ -19,8 +19,7 @@ than no plan.
 -->
 
 ### Owner action: Pages dispatch token
-All site tasks are merged. The `RIG_SITE_DISPATCH_TOKEN` secret must still be set in the rig repo so rig releases trigger a site rebuild.
-**Blocked by:** owner.
+All site tasks are merged and the rig release dispatch is live: the owner set `RIG_SITE_DISPATCH_TOKEN` on the rig repo on 2026-11-24, and rig's `site-dispatch` workflow triggered rig-site pages run 45510354455, which deployed successfully.
 
 ### Follow-ups
 All open P3 and NOTE findings, with no blocker; details in HISTORY.md.
@@ -28,9 +27,6 @@ All open P3 and NOTE findings, with no blocker; details in HISTORY.md.
 - 14: f-vfzw, f-thea (P3).
 - 15: f-0gn1 (NOTE).
 - 16: f-sen8 (P3: no test that the committed `favicon.png` matches `make_favicon.py` output), f-79pq (P3: the circle regex in `test_brand_mark.py` matches one attribute order only).
-
-### Pending check: task 11 in a browser
-The built site (header logos, scrolled header topic, Mermaid sizing) has not been checked in a browser. The orchestrator does this after the PR build and deploy.
 
 ## Next
 
