@@ -707,11 +707,11 @@
 
 <h1 id="rig-generic-actions-for-agentic-workflows"><code>rig</code>: generic actions for agentic workflows<a class="headerlink" href="#rig-generic-actions-for-agentic-workflows" title="Permanent link">&para;</a></h1>
 <p>Status: phase 1 was released as 0.1.0. Phases 2 and 2.5 ship together as
-0.3.0 and are described in <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.md">phase-2.md</a> and
-<a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.5.md">phase-2.5.md</a>; <a href="../workflows/">workflows.md</a> documents the
+0.3.0 and are described in <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.md">phase-2.md</a> and
+<a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.5.md">phase-2.5.md</a>; <a href="../workflows/">workflows.md</a> documents the
 workflow file. Phase 3 (views and trackers) ships as 0.4.0 and 0.5.0: 0.4.0 is
-built and is described in <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-3.md">phase-3.md</a>; <code>rig tracker report</code> is
-built in 0.5.0, and <code>rig tracker push</code> in 0.6.0 (see <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-3.5.md">phase-3.5.md</a>). Later phases are outlines, each planned separately before
+built and is described in <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-3.md">phase-3.md</a>; <code>rig tracker report</code> is
+built in 0.5.0, and <code>rig tracker push</code> in 0.6.0 (see <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-3.5.md">phase-3.5.md</a>). Later phases are outlines, each planned separately before
 it is built.</p>
 <p><strong>Direction.</strong> rig provides generic actions (tasks, findings, notes,
 workflow transitions, push, pull requests, CI waits, context briefs, config,
@@ -763,11 +763,11 @@ has to recognise one in arbitrary shell.</p>
   hands over to <code>gh auth login</code> or <code>glab auth login</code>. For Jira, which has no
   such tool, <code>rig login jira</code> stores a token, in the OS keychain unless the
   user explicitly chooses <code>--store file</code>. No config key holds a token or an
-  account; see <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.5.md">phase-2.5.md</a>.</li>
+  account; see <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.5.md">phase-2.5.md</a>.</li>
 <li><strong>No built-in workflow.</strong> States, transitions, gates, severities and task
   fields come from a workflow file; rig ships only a small <code>basic</code> one.
   What rig enforces whatever the workflow says is listed in
-  <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.md#what-rig-enforces-whatever-the-workflow-says">phase-2.md</a>.</li>
+  <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.md#what-rig-enforces-whatever-the-workflow-says">phase-2.md</a>.</li>
 <li><strong>Harness-neutral.</strong> The CLI with <code>--json</code> and exit codes, and later an
   MCP server, are the only surfaces. Nothing assumes Claude Code.</li>
 <li><strong><code>scripts/push-guard.sh</code> is unchanged.</strong> It stays as the backstop for a raw
@@ -1126,8 +1126,8 @@ The file is never deleted; the kernel drops the lock when its holder exits.</p>
 understand. In the phase-2 commands, exit 1 means refused by a gate or the
 workflow with nothing written, and exit 2 covers usage errors, an unknown or
 ambiguous task, a bad workflow file, and store or git errors. The commands'
-flags and behaviour are described in <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.md">phase-2.md</a> and
-<a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.5.md">phase-2.5.md</a>, and the workflow file in
+flags and behaviour are described in <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.md">phase-2.md</a> and
+<a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.5.md">phase-2.5.md</a>, and the workflow file in
 <a href="../workflows/">workflows.md</a>. <code>RIG_ACTOR</code> names who acted and <code>RIG_WORKFLOW</code>
 the workflow to use. The commands that write the store (<code>task new</code>, <code>edit</code>,
 <code>move</code>, <code>set</code>, <code>count</code>, <code>parent</code>, <code>link</code>, <code>unlink</code>; <code>finding add</code>, <code>set</code>;
@@ -1334,7 +1334,7 @@ there is none) and <code>external</code> (absent when the task is not linked):</
 <p><strong>Tracker push.</strong> <code>rig tracker push &lt;task&gt;</code> creates an issue on the
 configured tracker for an unlinked task, and with <code>--tree</code> for its unlinked
 descendants, parents first, then links each task to its issue. See
-<a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-3.5.md">phase-3.5.md</a> for what is sent and the failure cases.</p>
+<a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-3.5.md">phase-3.5.md</a> for what is sent and the failure cases.</p>
 <ul>
 <li>Only the task's <code>type</code>, title, body, acceptance criteria (Jira, and only with
   <code>tracker.jira.acceptanceField</code>), a parent issue key and one marker label
@@ -1583,7 +1583,7 @@ log per task under <code>refs/rig/tasks/&lt;ULID&gt;</code>, local to the clone 
 user opts in to sharing it. A task's state is a fold over its events. Which
 states exist, which transitions are allowed and which gates guard them come
 from a workflow file, not from rig. Tasks, findings and notes carry typed
-fields the workflow declares. <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.md">phase-2.md</a> has the format, the
+fields the workflow declares. <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.md">phase-2.md</a> has the format, the
 commands and the extension points.</p>
 <p>The state machine this section used to define (planned → implementing →
 reviewed → verified@sha → pr_open → ci_green → ready → merged) is now
@@ -1619,11 +1619,11 @@ an example workflow file, shown in phase-2.md as the worked example.</p>
 </tr>
 <tr>
 <td>3</td>
-<td>Views and trackers, see <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-3.md">phase-3.md</a>. <strong>0.4.0 is built</strong>: <code>--format markdown</code> for <code>task show</code>, <code>task list</code> and <code>context</code>; task parent and external links (<code>task parent</code>, <code>link</code>, <code>unlink</code>, <code>list --parent\|--roots\|--tree</code>, <code>show --children</code>); a tracker port with <code>github</code>, <code>gitlab</code>, <code>jira</code> and <code>exec</code> adapters; <code>rig task new --from</code>, <code>rig tracker pull</code>, <code>refresh</code>, <code>show</code> and <code>status</code>; branch stamping with <code>{key}</code>; the store view in <code>rig status</code>; <code>rig task start</code> and <code>finish</code> with <code>worktrees.root</code>. <strong>0.5.0</strong>: <code>rig tracker report</code>. <strong>0.6.0</strong>: <code>rig tracker push</code></td>
+<td>Views and trackers, see <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-3.md">phase-3.md</a>. <strong>0.4.0 is built</strong>: <code>--format markdown</code> for <code>task show</code>, <code>task list</code> and <code>context</code>; task parent and external links (<code>task parent</code>, <code>link</code>, <code>unlink</code>, <code>list --parent\|--roots\|--tree</code>, <code>show --children</code>); a tracker port with <code>github</code>, <code>gitlab</code>, <code>jira</code> and <code>exec</code> adapters; <code>rig task new --from</code>, <code>rig tracker pull</code>, <code>refresh</code>, <code>show</code> and <code>status</code>; branch stamping with <code>{key}</code>; the store view in <code>rig status</code>; <code>rig task start</code> and <code>finish</code> with <code>worktrees.root</code>. <strong>0.5.0</strong>: <code>rig tracker report</code>. <strong>0.6.0</strong>: <code>rig tracker push</code></td>
 </tr>
 <tr>
 <td>3.5</td>
-<td>Self-update and tracker push, see <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-3.5.md">phase-3.5.md</a>. <strong>0.5.2</strong>: signed releases, <code>rig update</code>, <code>update.auto</code>. <strong>0.6.0</strong>: <code>rig tracker push</code></td>
+<td>Self-update and tracker push, see <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-3.5.md">phase-3.5.md</a>. <strong>0.5.2</strong>: signed releases, <code>rig update</code>, <code>update.auto</code>. <strong>0.6.0</strong>: <code>rig tracker push</code></td>
 </tr>
 <tr>
 <td>4</td>

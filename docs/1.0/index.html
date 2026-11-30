@@ -1032,8 +1032,8 @@ and <code>rig context</code> as Markdown, for people and for agents that read pr
 Naming two different formats, or an unknown one, is exit 2.</p>
 <p>An unknown flag always exits 2. <code>--json</code> output and the exit codes are a
 stable contract, described in <a href="design/">docs/design.md</a>. The store and
-the task commands are described in <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.md">docs/phase-2.md</a>, config
-and login in <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.5.md">docs/phase-2.5.md</a>, and the workflow file
+the task commands are described in <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.md">docs/phase-2.md</a>, config
+and login in <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.5.md">docs/phase-2.5.md</a>, and the workflow file
 format, with a worked example, in <a href="workflows/">docs/workflows.md</a>.</p>
 <p>Tasks live in <code>refs/rig/</code> and <code>.git/rig/</code> of the clone, so they stay on your
 machine: rig does not push or fetch them, and a repository looks the same to
@@ -1054,7 +1054,7 @@ anyone who does not use rig. With no setup, rig uses a small built-in
 for another remote, a force push or tags.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p><code>rig config</code> holds the newer settings (the forge, the tracker, the workflow);
-see <a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-2.5.md">docs/phase-2.5.md</a>. <code>.claude/rig.json</code> in the
+see <a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-2.5.md">docs/phase-2.5.md</a>. <code>.claude/rig.json</code> in the
 repository is optional and still read. Every key has a default.</p>
 <table>
 <thead>
@@ -1177,7 +1177,7 @@ rig<span class="w"> </span>tracker<span class="w"> </span>push<span class="w"> <
 tracker owns the title and body: <code>rig task set</code> and <code>rig task edit</code> refuse to
 change them, and <code>rig tracker refresh</code> copies the tracker's values back.
 Details, and what happens when a push stops part way, are in
-<a href="https://github.com/AindriuB/rig/blob/v1.0.0/docs/phase-3.5.md">docs/phase-3.5.md</a>.</p>
+<a href="https://github.com/AindriuB/rig/blob/v1.0.1/docs/phase-3.5.md">docs/phase-3.5.md</a>.</p>
 <h2 id="development">Development<a class="headerlink" href="#development" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>go<span class="w"> </span>vet<span class="w"> </span>./...
 </code></pre></div>
@@ -1206,7 +1206,7 @@ planned next.</p>
 <p><img alt="A tag push runs release.yml, which stops on any failing step or drafts a release, and publishing the draft sends rig-release to rig-site, which rebuilds unless the secret is absent." src="assets/diagrams/index-2-light.svg#only-light" /><img alt="A tag push runs release.yml, which stops on any failing step or drafts a release, and publishing the draft sends rig-release to rig-site, which rebuilds unless the secret is absent." src="assets/diagrams/index-2-dark.svg#only-dark" /></p>
 <h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
 <p>Copyright 2026 Andrew Bannister. Licensed under the Apache License,
-Version 2.0; see <a href="https://github.com/AindriuB/rig/blob/v1.0.0/LICENSE">LICENSE</a>.</p>
+Version 2.0; see <a href="https://github.com/AindriuB/rig/blob/v1.0.1/LICENSE">LICENSE</a>.</p>
 
 
 
