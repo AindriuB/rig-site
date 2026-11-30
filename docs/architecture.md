@@ -6,7 +6,7 @@ structure from the filesystem, so keeping it honest saves every session a
 search.
 
 rig-site builds the public site for rig: a hand-built landing page, versioned
-docs, and a changelog, published to GitHub Pages.
+docs, a changelog, and an ecosystem section, published to GitHub Pages.
 
 ## Components
 
@@ -17,6 +17,7 @@ docs, and a changelog, published to GitHub Pages.
 | `site-src/theme/` | Identity: `mkdocs.theme.yml`, `overrides/`, `assets/` (tokens, fonts, brand marks) shared by docs, changelog and landing |
 | `site-src/landing/` | Hand-built landing page (HTML/CSS/JS, no framework) and its small include step |
 | `site-src/changelog/` | One unversioned MkDocs page from rig `main`'s `CHANGELOG.md` |
+| `site-src/ecosystem/` | Unversioned hand-written MkDocs pages (overview, rig-hq) in its own `docs/` subdirectory, built by `build.py` |
 | `site-src/checks/` | Guard scripts `check_*.py`, each run from the repo root |
 | `.build/` | Scratch: rig clone, per-version build dirs, scratch gh-pages repo. Never committed |
 | `docs/` | The kit's planning tree. Nothing under it reaches the built site |
@@ -37,6 +38,7 @@ project. Tracking any of it here would fork the harness away from that upstream.
 |---|---|---|
 | `AindriuB/rig-site` | Site sources and pipeline | this repository |
 | `AindriuB/rig` | Source of the docs and changelog; cloned (HTTPS) into `.build/` | no |
+| `AindriuB/rig-hq` | Read-only content source for the ecosystem pages; never cloned or built from. The pages describe rig-hq v0.2.0 and nothing rebuilds them on a rig-hq release | no |
 
 ## How they talk
 
@@ -44,12 +46,13 @@ rig `release: published` → `repository_dispatch` type `rig-release` →
 `pages.yml` → `gh-pages` → GitHub Pages. rig calls rig-site; rig-site only
 reads rig. `pages.yml` also runs on push to `main` and `workflow_dispatch`.
 
-Public URL: `https://aindriub.github.io/rig-site/`, with four paths:
+Public URL: `https://aindriub.github.io/rig-site/`, with five paths:
 - `/rig-site/` — landing page.
 - `/rig-site/docs/<minor>/` — one mike version per minor; `latest` alias and
   default point at the newest released minor.
 - `/rig-site/docs/dev/` — built from rig `main`, labelled unreleased.
 - `/rig-site/changelog/` — from rig `main`'s `CHANGELOG.md`.
+- `/rig-site/ecosystem/` — overview and rig-hq page, written by hand in `site-src/ecosystem/`, built by its `build.py` and placed by `root.py`; unversioned.
 
 ## Boundaries that must not be crossed
 

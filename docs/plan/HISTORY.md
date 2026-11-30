@@ -17,6 +17,10 @@ in the same commit.
 **Cost:** <what was hard, what was tried and abandoned, what not to retry.>
 -->
 
+## 2026-11-30 — Ecosystem section at /ecosystem/
+The site now has an unversioned, hand-written `/ecosystem/` section: an overview saying rig works alone and rig-relay, rig-hq and the planned rig-ui are optional, with a pre-rendered Mermaid diagram, and a rig-hq page describing v0.2.0 (install, pointing rig-relay at hq). `site-src/ecosystem/build.py` builds it with strict MkDocs and the site theme, and `root.py` places it at `ecosystem/` beside `changelog/`. Task 18; nothing links to it yet (task 19).
+**Cost:** The root min-passing count had to be amended from 5 to 4 (f-bzmy), and the build needed a venv environment fix (f-590r). The pages are hand-written from rig-hq's README and design doc, so nothing rebuilds them on a rig-hq release. Open: f-0ggm (P3) mermaid errors cite the generated file and are off by 2 lines from the `NAV_LINKS` header; the `== 3. landing and changelog` comment in `build.sh` is stale.
+
 ## 2026-11-30 — GitHub-compatible heading anchors
 Generated mkdocs configs now set the toc `slugify` to `pymdownx.slugs.slugify` (lower case), so heading ids match GitHub's and rig's `#--once-make-a-write-safe-to-repeat` links resolve under mkdocs strict mode. This fixes the Pages workflow, which had failed on every rig-release dispatch since 2026-11-28 (run 46462972197) because the 0.8 build aborted. Task 20, PR #7.
 **Cost:** The default Python-Markdown slugify collapses `--` to `-`; do not loosen strict mode to get past it. `yaml.safe_dump` cannot emit the Python tag, so the config is written with a `SafeDumper` subclass and a marker object. Open: f-73rd (`site-src/changelog/build.py` still uses the default slugify), f-td7b (duplicate-heading suffix is `_1` where GitHub uses `-1`), f-aftw (layout nits).
