@@ -871,6 +871,10 @@ anything in the tables below raises the major version.</p>
 <td>0 pushed; 1 git ran and the push failed; 2 refused, git push never started</td>
 </tr>
 <tr>
+<td><code>rig clean [--apply] [--online] [--fetch] [--dropped] [--min-age &lt;dur&gt;] [--keep &lt;branch&gt;]... [--include-ignored] [--no-open-files-check] [--no-sizes] [--json] [--repo &lt;dir&gt;] [--branch &lt;exact&gt; [--sha &lt;sha&gt;]]</code></td>
+<td>0 the run finished and nothing failed (kept items are not failures); 1 at least one item <code>failed</code> under <code>--apply</code> (the rest still run), or, with <code>--branch</code>, the target was kept or <code>--sha</code> did not match; 2 usage or environment error: not a git repo, unknown default branch, forge unreachable with <code>--online</code>, bad config, a bad <code>--min-age</code>, or <code>--sha</code> without <code>--branch</code></td>
+</tr>
+<tr>
 <td><code>rig pr view [&lt;pr\|branch&gt; \| --task &lt;id&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
 <td>0; 2 on any error, including no such pull request</td>
 </tr>
@@ -955,6 +959,10 @@ anything in the tables below raises the major version.</p>
 <td>0 the effective state is <code>&lt;state&gt;</code>; 1 it is not; 2 on any error</td>
 </tr>
 <tr>
+<td><code>rig task landed &lt;task&gt; [--sha &lt;sha&gt;] [--online] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 landed; 1 not landed; 2 usage or any other error, including an unknown default branch, an unreachable forge under <code>--online</code>, and a <code>--sha</code> that is not a full commit id</td>
+</tr>
+<tr>
 <td><code>rig task log &lt;task&gt; [--json] [--repo &lt;dir&gt;]</code></td>
 <td>0; 2 on any error</td>
 </tr>
@@ -979,8 +987,8 @@ anything in the tables below raises the major version.</p>
 <td>0; 2 on any error</td>
 </tr>
 <tr>
-<td><code>rig workflow show [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0; 2 on any error</td>
+<td><code>rig workflow show [--tree \| --graph \| --json] [--repo &lt;dir&gt;]</code></td>
+<td>0; 2 on any error, including more than one of <code>--tree</code>, <code>--graph</code> and <code>--json</code></td>
 </tr>
 <tr>
 <td><code>rig workflow validate [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1253,6 +1261,76 @@ state, parent?, external?}</code>, where <code>state</code> is the effective sta
 the parent's short id and <code>external</code> is <code>{kind, key}</code>; <code>findings</code> is <code>{open, byTask}</code>, with <code>byTask</code> mapping a task's
 short id to its open findings. <code>error</code> is set, and <code>tasks</code> empty, when the
 store could not be read.</p>
+<p><code>rig task landed --json</code> is <code>{slug, sha, landed, proof}</code>, where <code>proof</code> is
+<code>ancestor</code> or <code>forge</code> when <code>landed</code> is true and empty otherwise; on exit 2 it
+also carries <code>error</code>.</p>
+<p><code>rig clean --json</code> is always exactly one document, also on a refusal or an
+error (then <code>error</code> is set):
+<code>{repo, default, applied, checks: {openFiles}, items, freedBytes}</code>. <code>checks.openFiles</code> is
+<code>lsof</code>, <code>skipped</code> (<code>--no-open-files-check</code>) or <code>unavailable</code>. Each item is
+<code>{kind, path?, branch?, task?, tip?, proof?, action, reason?, message?, bytes?,
+ignored?, unlanded?}</code>:</p>
+<ul>
+<li><code>kind</code> is <code>worktree</code>, <code>branch</code>, <code>prunable</code> or <code>buildDir</code>; <code>action</code> is
+  <code>remove</code> or <code>keep</code> in a preview, and <code>removed</code>, <code>kept</code> or <code>failed</code> with
+  <code>--apply</code>.</li>
+<li><code>proof</code> is <code>ancestor</code>, <code>forge</code>, <code>dropped</code> or <code>recorded</code>.</li>
+<li><code>ignored</code> lists <code>{path, bytes?}</code> for the ignored files in a worktree;
+  <code>unlanded</code> is a dropped item's count of commits not on the default branch.</li>
+<li><code>freedBytes</code> is measured with <code>--apply</code> and estimated in a preview. <code>bytes</code>
+  and sizes are left out with <code>--no-sizes</code>.</li>
+<li>A removed branch keeps its tip in <code>tip</code>, because deleting the branch also
+  deletes its reflog.</li>
+</ul>
+<p><code>rig clean</code> previews by default and removes nothing without <code>--apply</code>. Reason
+codes for a kept item:</p>
+<ul>
+<li>Worktrees and branches: <code>current-checkout</code>, <code>default-branch</code>, <code>not-rig-task</code>,
+  <code>detached</code>, <code>task-open</code>, <code>unproven</code>, <code>branch-unproven</code> (the worktree went, the
+  branch stays), <code>dropped</code> (without <code>--dropped</code>), <code>dirty</code>, <code>ignored-files</code>,
+  <code>locked</code>, <code>busy</code>, <code>recent</code>, <code>open-files</code>, <code>open-files-unknown</code>, <code>keep</code>,
+  <code>moved</code>, <code>checked-out</code> (the branch is checked out in a worktree, or in the
+  main checkout) and <code>git-refused</code> (git's own message is in <code>message</code>).</li>
+<li>Stale worktree metadata (<code>prunable</code>): <code>prune-blocked</code>, and <code>locked</code>. A locked
+  worktree whose folder is missing is shown as a kept <code>locked</code> entry and is
+  never pruned.</li>
+<li>Build folders: <code>owned</code>, <code>ambiguous</code>, <code>symlink</code>, <code>outside-checkout</code>,
+  <code>contains-worktree</code>, <code>tracked</code>, <code>not-ignored</code>, <code>recent</code>, <code>open-files</code> and
+  <code>open-files-unknown</code>.</li>
+</ul>
+<p>The open-files guard runs <code>lsof -n -P -F n</code> once per sweep, with a 30-second
+limit. Only exit 0 with output counts. Exit 1 with empty output means "unknown",
+and so does any other non-zero exit, a timeout or a missing <code>lsof</code>: the
+check is <code>unavailable</code> and every item is kept as <code>open-files-unknown</code> until
+<code>--no-open-files-check</code> is given. <code>lsof</code> only sees processes the user may inspect.</p>
+<p><strong>Build output config.</strong> <code>clean.buildDirs</code> and <code>clean.disposable</code> widen what
+<code>rig clean</code> deletes, so they are read only from the global config
+(<code>~/.rig/config.json</code>), never from a repository's <code>.rig/config.json</code> (a repo
+file that sets them is ignored with a warning). The global file's per-repo
+<code>repos[...]</code> section may set them. Without them rig deletes no build
+folders and no ignored files, except when <code>--include-ignored</code> is passed.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"clean"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"buildDirs"</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="s2">"target/wt-{n}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"target/wt-{n}-*"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"disposable"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"target/"</span><span class="p">,</span><span class="w"> </span><span class="s2">"node_modules/"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>clean.disposable</code> lists ignored paths inside a worktree that may go with it,
+  relative to the worktree root. An entry ending in <code>/</code> covers that folder and
+  everything under it; any other entry matches one path exactly. <code>*</code> matches
+  within one path segment. Without a match, an ignored file keeps the worktree
+  (<code>ignored-files</code>) unless <code>--include-ignored</code> is given.</li>
+<li><code>clean.buildDirs</code> lists folders in the main checkout that belong to a task's
+  worktree. A pattern is relative: an absolute pattern or one with <code>..</code> is
+  rejected. <code>{n}</code> matches a run of digits, <code>{slug}</code> one path segment and <code>*</code>
+  anything within one segment, so <code>wt-{n}</code> matches <code>wt-21</code> but not <code>wt-214x</code>.</li>
+<li>A worktree's keys are its folder name and the last segment of its branch; its
+  number is the leading digits of either (<code>spike/201-gpui-limits</code> is 201). A
+  folder is <code>owned</code> while any registered worktree matches it, rig task or not,
+  locked or kept. A folder that more than one worktree could own is <code>ambiguous</code>.</li>
+<li>An unowned folder goes only if it is not a symlink, is inside the main
+  checkout, holds no tracked file, is git-ignored, has nothing newer than
+  <code>--min-age</code>, and has no open files. It needs no landing proof.</li>
+</ul>
 <p><code>rig task start --json</code> is <code>{worktree, branch, base, baseSha, taskFile}</code>.
 <code>rig task finish --json</code> is <code>{merged: {branch, sha, base}, kept?: {worktree,
 reason}, removed?}</code>.</p>
@@ -1362,6 +1440,12 @@ descendants, parents first, then links each task to its issue. See
   skips the event kind.</li>
 <li>After the create the task gets an <code>external</code> link and a <code>tracker-sync</code>
   snapshot in one write, so the tracker owns the owned fields from then on.</li>
+<li>A resume writes its <code>parentKey</code> record only while the attach is still
+  pending, checked under the lock on the log it commits against. It leaves an
+  existing <code>tracker-sync</code> snapshot alone, so a later refresh compares against
+  the values the task was last synced with. It writes one, from its last read,
+  only when the link has none (<code>SyncedAt</code> zero) and that read has a <code>Rev</code>. A
+  GitHub parent in another repository resumes as <code>wrong-parent</code>.</li>
 <li><code>--dry-run</code> creates and writes nothing and prints each payload.</li>
 </ul>
 <p><strong>Tracker report.</strong> <code>rig tracker report</code> sends a task's progress to the issue

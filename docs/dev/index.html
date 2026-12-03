@@ -812,6 +812,7 @@ stderr is not a terminal, with <code>--json</code>, for <code>rig update</code> 
 and when the check cannot reach GitHub within 2 seconds.</p>
 <h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>rig push &lt;task|branch&gt; [--worktree &lt;path&gt;]
+rig clean [--apply] [--online] [--fetch] [--dropped] [--min-age &lt;dur&gt;] [--keep &lt;branch&gt;]... [--include-ignored] [--no-open-files-check] [--no-sizes] [--json] [--repo &lt;dir&gt;] [--branch &lt;exact&gt; [--sha &lt;sha&gt;]]
 rig pr view [&lt;pr|branch&gt; | --task &lt;id&gt;] [--json] [--repo &lt;dir&gt;]
 rig pr list [--mine] [--head &lt;branch&gt;] [--state open|closed|merged] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]
 rig pr checks [&lt;pr|branch&gt; | --task &lt;id&gt;] [--json] [--repo &lt;dir&gt;]
@@ -829,9 +830,11 @@ rig task unlink &lt;task&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;
 rig task move &lt;task&gt; &lt;state&gt; [--sha &lt;sha&gt;] [--pr &lt;n&gt;] [--reason &lt;text&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig task set &lt;task&gt; --field &lt;name&gt;=&lt;value&gt;... [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig task count &lt;task&gt; &lt;counter&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
+rig task graph [--format &lt;text|mermaid|dot&gt;] [--all] [--repo &lt;dir&gt;]
 rig task start &lt;task&gt; [--task-file &lt;path&gt;] [--json] [--repo &lt;dir&gt;]
 rig task finish &lt;task&gt; --sha &lt;sha&gt; [--json] [--repo &lt;dir&gt;]
 rig task is &lt;task&gt; &lt;state&gt; [--repo &lt;dir&gt;]
+rig task landed &lt;task&gt; [--sha &lt;sha&gt;] [--online] [--json] [--repo &lt;dir&gt;]
 rig task log &lt;task&gt; [--json] [--repo &lt;dir&gt;]
 rig task drop &lt;task&gt; --reason &lt;text&gt; [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
 rig finding add &lt;task&gt; --severity &lt;sev&gt; --summary &lt;text&gt; [--path &lt;p[:line]&gt;] [--key &lt;k&gt;] [--field &lt;name&gt;=&lt;value&gt;]... [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
@@ -839,7 +842,7 @@ rig finding list &lt;task&gt; [--status &lt;s&gt;]... [--blocking] [--json] [--r
 rig finding set &lt;task&gt; &lt;finding&gt; --status &lt;s&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig note add [&lt;task&gt;] --kind &lt;k&gt; --text &lt;text&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig note list [&lt;task&gt;] [--kind &lt;k&gt;] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]
-rig workflow show [--json] [--repo &lt;dir&gt;]
+rig workflow show [--tree | --graph | --json] [--repo &lt;dir&gt;]
 rig workflow validate [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
 rig workflow explain [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
 rig workflow try [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
@@ -932,6 +935,11 @@ is trimmed; an empty one, one with a control character, or <code>--actor</code> 
 <td><code>rig task drop &lt;task&gt; --reason &lt;text&gt;</code></td>
 <td>Ends a task that will not be merged, by moving it to the workflow's drop state (<code>"drop": true</code>, in <code>basic</code> it is <code>dropped</code>). It is <code>rig task move &lt;task&gt; &lt;drop-state&gt; --reason &lt;text&gt;</code>, with the same gates, hooks and output. With no drop state it is refused.</td>
 <td>as <code>rig task move</code>: 0; 1 refused, nothing written; 2 on any error, and no <code>--reason</code></td>
+</tr>
+<tr>
+<td><code>rig task graph</code></td>
+<td>Prints the tasks' <code>depends</code> links as a graph: indented trees as <code>text</code> (the default), or <code>--format mermaid</code> or <code>dot</code>. It covers tasks not in a final state and what they depend on; <code>--all</code> covers every task. A dependency that matches no task, and a cycle, are listed, and the graph is still printed.</td>
+<td>0; 1 a missing dependency or a cycle; 2 on any error</td>
 </tr>
 <tr>
 <td><code>rig task parent &lt;task&gt; &lt;parent\|none&gt;</code></td>
@@ -1146,6 +1154,16 @@ file as yours: do not let an agent edit it unasked.</p>
 <tr>
 <td><code>tracker.jira.acceptanceField</code></td>
 <td>The Jira field id that holds acceptance criteria</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>clean.buildDirs</code></td>
+<td>Patterns for build folders in the main checkout that <code>rig clean</code> may remove once no worktree owns them (<code>{n}</code>, <code>{slug}</code>, <code>*</code>). Global file only</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>clean.disposable</code></td>
+<td>Ignored paths inside a worktree that may be discarded with it; a trailing <code>/</code> covers a folder (<code>["target/", "node_modules/"]</code>). Global file only</td>
 <td>none</td>
 </tr>
 <tr>

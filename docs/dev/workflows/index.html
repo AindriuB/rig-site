@@ -923,10 +923,54 @@ exist; this page explains how to write one.</p>
 <p>A relative path is refused. rig never looks for a workflow inside a
 repository, so cloning a repository never makes rig run its programs.</p>
 <p><code>rig workflow show</code> prints the workflow in effect and where it came from.
+<code>--tree</code> prints the states as an indented tree from the initial state, with
+each transition's guards in brackets, its counters in parentheses and the
+program that runs in the right-hand column. A <code>↩</code> marks a state already shown
+higher up. <code>--graph</code> prints a box-drawing graph of the same states, with the
+guards under each state and the edges that cross the picture listed at the
+end. The two flags and <code>--json</code> are mutually exclusive: giving more than one is
+exit 2. This is the start of <code>--tree</code> on the <code>kit-loop</code> workflow:</p>
+<div class="highlight"><pre><span></span><code>planned (start)                                          fanout
+├─ intake                                                plan
+│  └─ planned [owns set, spec set] ↩
+└─ implementing [deps merged]                            review
+   ├─ reviewed [no open findings]                        verify
+   │  ├─ changes (rounds += 1)                           fanout
+   │  │  └─ implementing [rounds &lt; 4] ↩
+   │  └─ verified [sha is head, takes sha]               record
+…
+</code></pre></div>
+<p>and this is the start of <code>--graph</code>:</p>
+<p><div class="highlight"><pre><span></span><code>    ● intake                                plan
+    ⇅    ↓ owns set, spec set
+    ● planned  (start)                      fanout
+    │    deps merged
+┌─┬▶● implementing ───────────────────────┐ review
+│ │ │    no open findings                 │
+│ │ ● reviewed ───────────────────────────┤ verify
+│ │ │    sha is head, takes sha           │
+…
+</code></pre></div>
 <code>rig workflow validate [&lt;file&gt;]</code> checks a file, or the one in effect, and
 reports any task that is in a state the workflow does not have. It exits 0 when
 valid, 1 when invalid and 2 on an error. To see what a file does before you
 use it, see <a href="#checking-a-workflow">Checking a workflow</a> below.</p>
+<p>Each problem names its JSON path and, where the file is known, the line and
+column of the value, and a <code>did you mean</code> when a name is close to a valid one:</p>
+<div class="highlight"><pre><span></span><code>workflow demo is invalid:
+  transitions[0].to: state "dnoe" is not declared (line 6, column 44); did you mean "done"?
+</code></pre></div>
+<p>With <code>--json</code> each entry of <code>problems</code> has <code>path</code> and <code>message</code>, and gains
+<code>line</code>, <code>column</code> (both 1-based) and <code>suggestion</code>; each is left out when it does
+not apply. A file that does not parse at all is still exit 2, with the line and
+column of the syntax error in the message.</p>
+<p>A workflow file may start with a <code>"$schema"</code> key. rig accepts it and reads it
+for nothing; an editor uses it for completion and checks. The schema is
+published at
+<code>https://raw.githubusercontent.com/AindriuB/rig/main/schema/workflow.schema.json</code>
+(<code>schema/workflow.schema.json</code> in the repository):</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"$schema"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://raw.githubusercontent.com/AindriuB/rig/main/schema/workflow.schema.json"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mine"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
 <h2 id="the-basic-preset">The <code>basic</code> preset<a class="headerlink" href="#the-basic-preset" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>open -&gt; active -&gt; done        any -&gt; stopped        stopped -&gt; (the state before)
                               any -&gt; dropped
@@ -1094,6 +1138,16 @@ transition leaves a final state, and that every state can be reached from
 <p>A <code>command</code> gate gets the task as JSON on standard input and has 30 seconds.
 <code>rig next</code> never runs one: it reports the move's <code>ok</code> as <code>null</code> and the gate
 as <code>"ok": null</code>, meaning "not run". Only <code>rig task move</code> runs them.</p>
+<p>To refuse a move to <code>merged</code> unless the commit landed on the default branch,
+gate it with <code>rig task landed</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rig"</span><span class="p">,</span><span class="w"> </span><span class="s2">"task"</span><span class="p">,</span><span class="w"> </span><span class="s2">"landed"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{slug}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--sha"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{sha}"</span><span class="p">]}</span>
+</code></pre></div>
+<p>The move must take <code>sha</code>. Offline, <code>rig task landed</code> proves a landing only by
+git ancestry, so this gate refuses every squash merge: only the forge can prove
+one. A repository that squash-merges needs <code>--online</code> in the argv:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rig"</span><span class="p">,</span><span class="w"> </span><span class="s2">"task"</span><span class="p">,</span><span class="w"> </span><span class="s2">"landed"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{slug}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--sha"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{sha}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--online"</span><span class="p">]}</span>
+</code></pre></div>
+<p>The forge answer has to arrive within the gate's 30 seconds.</p>
 <h3 id="fields-severities-and-counters">Fields, severities and counters<a class="headerlink" href="#fields-severities-and-counters" title="Permanent link">&para;</a></h3>
 <p>Task fields have a type: <code>string</code>, <code>text</code>, <code>int</code>, <code>bool</code>, <code>list</code>, <code>enum</code>
 (with <code>values</code>), <code>paths</code> (file globs) or <code>tasks</code> (task references). <code>title</code>
