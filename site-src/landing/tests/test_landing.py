@@ -86,7 +86,7 @@ def test_stub_slots_present(page):
 
 
 def test_links(page):
-    for href in ('href="docs/"', 'href="docs/dev/"', 'href="changelog/"',
+    for href in ('href="docs/"', 'href="docs/dev/"', 'href="changelog/"', 'href="ecosystem/"',
                  'href="https://github.com/AindriuB/rig"'):
         assert href in page
     for m in re.finditer(r'<a [^>]*href="([^"]*)"', page):
