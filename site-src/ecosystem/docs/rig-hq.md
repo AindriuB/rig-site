@@ -1,6 +1,6 @@
 # rig-hq and rig-relay
 
-This page describes rig-hq v0.2.0. rig itself does not need either program;
+This page describes rig-hq v0.5.0. rig itself does not need either program;
 see the [ecosystem overview](index.md).
 
 ## What they are
@@ -8,8 +8,9 @@ see the [ecosystem overview](index.md).
 rig-hq is the server side of rig. It ingests batches of rig events, stores them
 in Postgres, authenticates every `/v1/` request and serves read endpoints for
 tasks, the org feed, a summary and the org model, plus a live server-sent event
-stream that works across several rig-hq nodes sharing one Postgres. The API
-makes no human writes: the only writer is rig, through the relay.
+stream that works across several rig-hq nodes sharing one Postgres. In v0.5.0 Relay also sends the declared workflow definition. HQ serves it
+at `GET /v1/workflows`, so the [Rig UI Flow view](rig-ui.md) can show the
+configured states and transitions alongside observed activity.
 
 rig-relay is the per-developer forwarder. It runs one `rig events` scan at a
 time, posts the batches to rig-hq, and moves its cursor forward only after the
@@ -31,9 +32,7 @@ with `sha256sum -c SHA256SUMS`.
 
 From the container image, for linux/amd64 and linux/arm64:
 
-    docker pull ghcr.io/aindriub/rig-hq:0.2.0
-
-The tags `:0.2` and `:latest` also exist.
+    docker pull ghcr.io/aindriub/rig-hq:0.5.0
 
 rig-hq needs a Postgres database. Set `RIGHQ_DATABASE_URL`, then:
 
@@ -63,3 +62,5 @@ not read from a file tracked in the repository.
 
 - [rig-hq repository](https://github.com/AindriuB/rig-hq)
 - [rig-hq releases](https://github.com/AindriuB/rig-hq/releases)
+- [v0.5.0 release and binaries](https://github.com/AindriuB/rig-hq/releases/tag/v0.5.0)
+- [v0.5.0 OpenAPI contract](https://github.com/AindriuB/rig-hq/blob/v0.5.0/docs/openapi.json)
