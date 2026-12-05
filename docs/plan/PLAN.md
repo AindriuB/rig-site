@@ -33,7 +33,7 @@ All open P3 and NOTE findings, with no blocker; details in HISTORY.md.
 ## Next
 
 ### Link the Ecosystem section from the landing page and docs nav
-Task 19 adds the header, hero, nav and version links to `/ecosystem/`, which is built but not yet reachable from anywhere. **Depends on:** 18 (merged).
+**In flight:** 19 (stopped, not being recorded). Task 19 adds the header, hero, nav and version links to `/ecosystem/`, which is built but not yet reachable from anywhere. **Depends on:** 18 (merged).
 
 ### Convert the ecosystem pages to summaries
 Once rig-hq has user docs, replace the hand-written rig-hq page (which describes v0.2.0 and is not rebuilt on a rig-hq release) with a summary linking rig-hq's own versioned docs. **Blocked by:** rig-hq user docs.
