@@ -40,7 +40,8 @@ def _line(text: str, pos: int) -> int:
 def load_captures(src: Path) -> dict:
     caps = {}
     origin = {}
-    for p in sorted((src / "captures").glob("*.txt")):
+    folders = [src / "captures", src / "captures" / "whats-new"]
+    for p in [p for d in folders for p in sorted(d.glob("*.txt"))]:
         name = _capture_name(p.stem)
         if name in origin:
             raise BuildError(f"{p}: capture name '{name}' duplicates {origin[name]}")
