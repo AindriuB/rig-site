@@ -94,6 +94,12 @@ def test_links(page):
         assert h.startswith("https://github.com/AindriuB/") or not re.match(r"^(/|[a-z]+:)", h), h
 
 
+def test_ecosystem_nav_and_standalone_sentence(page):
+    assert '<a href="ecosystem/">Ecosystem</a>' in page
+    text = re.sub(r"\s+", " ", page)
+    assert "rig runs standalone" in text and "ecosystem components are optional" in text
+
+
 def test_hero_stops_and_commands(page):
     svg = re.search(r'<svg class="hero-svg".*?</svg>', page, re.S).group(0)
     for label in ("todo", "in progress", "pushed", "PR", "CI", "green", "done",
