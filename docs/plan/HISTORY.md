@@ -22,6 +22,10 @@ The landing header now links to `ecosystem/`, the hero says rig runs standalone 
 
 **Cost:** The first plan left `test_core_pipeline.py` out of Owns, but `build_nav` now appends the entry and `test_core_generated_nav` had to expect it; the user widened Owns on 2026-12-05 (f-ca0a). Open: f-ajcx (NOTE from the reviewer), and the hero sentence's line break falls oddly after "and the" (`hero.html:7-8`).
 
+## 2026-12-05 — What's new in rig 1.1 on the landing page
+The landing page has a "What's new in rig 1.1" section after "What it prints". It shows real rig 1.1.0 output for the grouped `rig --help` screen and `rig workflow show --tree` and `--graph`, and links to the Ecosystem section and the changelog. `load_captures` now reads `captures/whats-new/` as well as `captures/`, with one shared duplicate-name check. Task 21.
+**Cost:** The captures are static text, not typed out: `landing.js` types every `.term-block` and that class wraps lines, which would break the tree and graph, so the section uses its own `wn-block` class with `white-space: pre` and sideways scroll. The captures sit in a subfolder so the existing three-file capture test stays unchanged. The captures are rig 1.1.0 output and are not refreshed on a rig release.
+
 ## 2026-11-30 — Ecosystem section at /ecosystem/
 The site now has an unversioned, hand-written `/ecosystem/` section: an overview saying rig works alone and rig-relay, rig-hq and the planned rig-ui are optional, with a pre-rendered Mermaid diagram, and a rig-hq page describing v0.2.0 (install, pointing rig-relay at hq). `site-src/ecosystem/build.py` builds it with strict MkDocs and the site theme, and `root.py` places it at `ecosystem/` beside `changelog/`. Task 18; nothing links to it yet (task 19).
 **Cost:** The root min-passing count had to be amended from 5 to 4 (f-bzmy), and the build needed a venv environment fix (f-590r). The pages are hand-written from rig-hq's README and design doc, so nothing rebuilds them on a rig-hq release. Open: f-0ggm (P3) mermaid errors cite the generated file and are off by 2 lines from the `NAV_LINKS` header; the `== 3. landing and changelog` comment in `build.sh` is stale.
