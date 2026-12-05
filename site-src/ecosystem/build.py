@@ -19,11 +19,12 @@ from context import BuildError  # noqa: E402
 
 SITE_URL = "https://aindriub.github.io/rig-site/ecosystem/"
 SOURCES = HERE / "docs"
-# index.md is built to /ecosystem/, rig-hq.md to /ecosystem/rig-hq/.
+COMPANION_NAV = ('<p><a href="../../">rig home</a> &middot; <a href="../../docs/">Documentation</a>'
+                 ' &middot; <a href="../">Ecosystem</a></p>\n\n')
 NAV_LINKS = {
     "index.md": '<p><a href="../">rig home</a> &middot; <a href="../docs/">Documentation</a></p>\n\n',
-    "rig-hq.md": '<p><a href="../../">rig home</a> &middot; <a href="../../docs/">Documentation</a>'
-                 ' &middot; <a href="../">Ecosystem</a></p>\n\n',
+    "rig-hq.md": COMPANION_NAV,
+    "rig-ui.md": COMPANION_NAV,
 }
 
 
@@ -46,6 +47,7 @@ def build(out: Path, theme: Path, work: Path, runner=None) -> None:
         if not src.is_file():
             raise BuildError(f"{src}: page source is missing")
         (docs_dir / name).write_text(nav + src.read_text(encoding="utf-8"), encoding="utf-8")
+    shutil.copytree(SOURCES / "preview", docs_dir / "preview")
     _mermaid().apply(SimpleNamespace(docs_dir=docs_dir, cache_dir=work / "cache"), runner)
     assemble.install_theme(build_dir, docs_dir, theme)
     config = {
@@ -59,7 +61,7 @@ def build(out: Path, theme: Path, work: Path, runner=None) -> None:
         "plugins": ["search"],
         "extra": {"generator": False},
         "markdown_extensions": assemble.MARKDOWN_EXTENSIONS,
-        "nav": [{"Ecosystem": "index.md"}, {"rig-hq": "rig-hq.md"}],
+        "nav": [{"Ecosystem": "index.md"}, {"rig-hq": "rig-hq.md"}, {"Rig UI": "rig-ui.md"}],
     }
     cfg = build_dir / "mkdocs.yml"
     cfg.write_text(yaml.safe_dump(config, sort_keys=False, allow_unicode=True),

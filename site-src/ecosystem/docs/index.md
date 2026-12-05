@@ -1,14 +1,14 @@
 # Ecosystem
 
-rig works on its own. Everything else here is an optional add-on: you can use
-rig for years and never install any of it.
+rig works on its own. The open-source CLI keeps task history in your clone.
+Teams can add Relay, HQ and UI to share a view of work across clones.
 
 ```mermaid
-%% alt: rig feeds rig-relay, which forwards to rig-hq, which rig-ui (planned) will display
-flowchart LR
-    rig[rig] --> relay[rig-relay]
-    relay --> hq[rig-hq]
-    hq --> ui[rig-ui - planned]
+%% alt: Rig CLI records events locally. Optional Rig Relay forwards them to Rig HQ, which serves workflow data to Rig UI.
+flowchart TD
+    rig[Rig CLI] -->|local events| relay[Rig Relay]
+    relay -->|event batches| hq[Rig HQ]
+    hq -->|API and live stream| ui[Rig UI]
 ```
 
 ## rig
@@ -32,5 +32,5 @@ See the [rig-hq page](rig-hq.md).
 
 ## rig-ui
 
-rig-ui is planned and does not exist yet. It is meant to be a dashboard that
-reads the rig-hq API.
+Rig UI v0.1.0 is an early preview of the optional dashboard. Follow a task
+from its workflow state into its run history in the [Rig UI preview](rig-ui.md).
