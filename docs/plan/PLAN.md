@@ -28,12 +28,10 @@ All open P3 and NOTE findings, with no blocker; details in HISTORY.md.
 - 15: f-0gn1 (NOTE).
 - 20: f-73rd (`site-src/changelog/build.py` still uses the default slugify), f-td7b (duplicate-heading suffix `_1` vs GitHub `-1`), f-aftw (layout nits).
 - 18: f-0ggm (P3: `site-src/ecosystem/build.py:48` mermaid errors cite the generated file and are off by 2 lines from the `NAV_LINKS` header); the `== 3. landing and changelog` comment in `site-src/build/build.sh` is stale (now four parts).
+- 19: f-ajcx (NOTE); the hero sentence's line break falls oddly after "and the" (`site-src/landing/partials/hero.html:7-8`).
 - 16: f-sen8 (P3: no test that the committed `favicon.png` matches `make_favicon.py` output), f-79pq (P3: the circle regex in `test_brand_mark.py` matches one attribute order only).
 
 ## Next
-
-### Link the Ecosystem section from the landing page and docs nav
-**In flight:** 19 (stopped, not being recorded). Task 19 adds the header, hero, nav and version links to `/ecosystem/`, which is built but not yet reachable from anywhere. **Depends on:** 18 (merged).
 
 ### Convert the ecosystem pages to summaries
 Once rig-hq has user docs, replace the hand-written rig-hq page (which describes v0.2.0 and is not rebuilt on a rig-hq release) with a summary linking rig-hq's own versioned docs. **Blocked by:** rig-hq user docs.

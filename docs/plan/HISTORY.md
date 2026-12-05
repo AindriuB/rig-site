@@ -17,6 +17,11 @@ in the same commit.
 **Cost:** <what was hard, what was tried and abandoned, what not to retry.>
 -->
 
+## 2026-12-05 — Ecosystem section linked from landing page and docs nav
+The landing header now links to `ecosystem/`, the hero says rig runs standalone and the ecosystem components are optional, and every versioned docs build's nav ends with an Ecosystem entry pointing at `https://aindriub.github.io/rig-site/ecosystem/`. `build_nav` in `site-src/build/nav.py` is the single source, so all versions get it. Task 19.
+
+**Cost:** The first plan left `test_core_pipeline.py` out of Owns, but `build_nav` now appends the entry and `test_core_generated_nav` had to expect it; the user widened Owns on 2026-12-05 (f-ca0a). Open: f-ajcx (NOTE from the reviewer), and the hero sentence's line break falls oddly after "and the" (`hero.html:7-8`).
+
 ## 2026-12-05 — What's new in rig 1.1 on the landing page
 The landing page has a "What's new in rig 1.1" section after "What it prints". It shows real rig 1.1.0 output for the grouped `rig --help` screen and `rig workflow show --tree` and `--graph`, and links to the Ecosystem section and the changelog. `load_captures` now reads `captures/whats-new/` as well as `captures/`, with one shared duplicate-name check. Task 21.
 **Cost:** The captures are static text, not typed out: `landing.js` types every `.term-block` and that class wraps lines, which would break the tree and graph, so the section uses its own `wn-block` class with `white-space: pre` and sideways scroll. The captures sit in a subfolder so the existing three-file capture test stays unchanged. The captures are rig 1.1.0 output and are not refreshed on a rig release.

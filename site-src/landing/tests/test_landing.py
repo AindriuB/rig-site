@@ -86,12 +86,18 @@ def test_stub_slots_present(page):
 
 
 def test_links(page):
-    for href in ('href="docs/"', 'href="docs/dev/"', 'href="changelog/"',
+    for href in ('href="docs/"', 'href="docs/dev/"', 'href="changelog/"', 'href="ecosystem/"',
                  'href="https://github.com/AindriuB/rig"'):
         assert href in page
     for m in re.finditer(r'<a [^>]*href="([^"]*)"', page):
         h = m.group(1)
         assert h.startswith("https://github.com/AindriuB/") or not re.match(r"^(/|[a-z]+:)", h), h
+
+
+def test_ecosystem_nav_and_standalone_sentence(page):
+    assert '<a href="ecosystem/">Ecosystem</a>' in page
+    text = re.sub(r"\s+", " ", page)
+    assert "rig runs standalone" in text and "ecosystem components are optional" in text
 
 
 def test_hero_stops_and_commands(page):

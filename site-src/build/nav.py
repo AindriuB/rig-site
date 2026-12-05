@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+ECOSYSTEM_URL = "https://aindriub.github.io/rig-site/ecosystem/"
 FIRST = ["workflows.md", "design.md", "release.md"]
 
 
@@ -36,5 +37,6 @@ def build_nav(docs_dir: Path) -> list[dict[str, str]]:
     names = sorted(p.name for p in docs_dir.glob("*.md"))
     ordered = [n for n in ["index.md", *FIRST] if n in names]
     ordered += [n for n in names if n not in ordered]
-    return [{("Overview" if n == "index.md" else page_title(docs_dir / n)): n}
-            for n in ordered]
+    pages = [{("Overview" if n == "index.md" else page_title(docs_dir / n)): n}
+             for n in ordered]
+    return [*pages, {"Ecosystem": ECOSYSTEM_URL}]
