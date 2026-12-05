@@ -20,6 +20,7 @@ no row is one `planner` cannot find, and will re-plan.
 
 | Date | Task IDs | Summary | Heading (grep this exact string) |
 |---|---|---|---|
+| 2026-12-05 | 21 | Landing section with rig 1.1.0 help, workflow tree and graph captures | ## 2026-12-05 — What's new in rig 1.1 on the landing page |
 | 2026-11-30 | 18 | Unversioned /ecosystem/ section: overview and rig-hq v0.2.0 page | ## 2026-11-30 — Ecosystem section at /ecosystem/ |
 | 2026-11-30 | 20 | GitHub-compatible toc heading ids; fixes failing release-dispatch builds | ## 2026-11-30 — GitHub-compatible heading anchors |
 | 2026-11-24 | - | Rig release dispatch verified by pages run 45510354455 | ## 2026-11-24 — Release dispatch live |

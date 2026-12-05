@@ -1,0 +1,18 @@
+$ rig --help
+# rig 1.1.0, captured 2026-12-04
+usage: rig <command>
+
+Tasks:
+  rig task <subcommand>                     Create, show, list and move tasks
+
+Findings and notes:
+  rig finding <subcommand>                  Record and list review findings
+  rig note <subcommand>                     Add and list notes
+
+Planning:
+  rig workflow <subcommand>                 Show or check the workflow
+  rig next                                  List the tasks that are ready to work on
+  rig context <task>                        Print the context an agent needs for a task
+  rig status                                Show a summary of tasks by state
+
+…
