@@ -125,7 +125,8 @@ def test_core_generated_nav(built):
     cfg = yaml.load((vdir(built, "dev") / "mkdocs.yml").read_text(), Loader=_TagLoader)
     assert cfg["nav"] == [
         {"Overview": "index.md"}, {"The workflow file": "workflows.md"}, {"Design": "design.md"},
-        {"Release notes": "release.md"}, {"Alpha": "alpha.md"}, {"Zeta": "zeta.md"}]
+        {"Release notes": "release.md"}, {"Alpha": "alpha.md"}, {"Zeta": "zeta.md"},
+        {"Ecosystem": "https://aindriub.github.io/rig-site/ecosystem/"}]
 
 
 def test_core_theme_installed(built):
