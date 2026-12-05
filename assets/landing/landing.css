@@ -169,3 +169,16 @@ h2 { font-size: 1.6rem; margin: 3rem 0 0.5rem; }
   user-select: text;
 }
 .term-block.is-typing::after { content: "\2588"; color: var(--rig-accent); }
+
+/* What's new in rig 1.1: static captures, never wrapped or animated. */
+.wn-caption { margin: 0.75rem 0 0; color: var(--rig-text-muted); }
+.wn-block {
+  margin: 0.25rem 0 0;
+  font-family: var(--rig-font-mono);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--rig-text);
+  white-space: pre;
+  overflow-x: auto;
+  user-select: text;
+}

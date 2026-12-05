@@ -113,6 +113,58 @@ t-a70j  done</pre>
   </div>
 </section>
 
+<section class="whats-new-section" id="whats-new" aria-labelledby="whats-new-h">
+  <h2 id="whats-new-h">What's new in rig 1.1</h2>
+  <p>Real output from rig 1.1.0: a grouped help screen and two views of the workflow.</p>
+  <div class="terminal" role="group" aria-label="rig 1.1 output">
+    <div class="terminal-bar" aria-hidden="true"><span class="dot dot-red"></span><span class="dot dot-amber"></span><span class="dot dot-green"></span></div>
+    <p class="wn-caption">rig --help groups commands by what they do.</p>
+    <pre class="wn-block">$ rig --help
+# rig 1.1.0, captured 2026-12-04
+usage: rig &lt;command&gt;
+
+Tasks:
+  rig task &lt;subcommand&gt;                     Create, show, list and move tasks
+
+Findings and notes:
+  rig finding &lt;subcommand&gt;                  Record and list review findings
+  rig note &lt;subcommand&gt;                     Add and list notes
+
+Planning:
+  rig workflow &lt;subcommand&gt;                 Show or check the workflow
+  rig next                                  List the tasks that are ready to work on
+  rig context &lt;task&gt;                        Print the context an agent needs for a task
+  rig status                                Show a summary of tasks by state
+
+…</pre>
+    <p class="wn-caption">rig workflow show --tree prints the workflow as a tree.</p>
+    <pre class="wn-block">$ rig workflow show --tree
+# rig 1.1.0, captured 2026-12-04
+planned (start)                                  start
+└─ implementing [takes sha]                      open-pr
+   └─ pr_open [takes pr]                         merge
+      └─ merged [sha = implementing, takes sha]  -  (final)
+* → stopped [takes reason] → ↩ previous state
+* → dropped [takes reason]</pre>
+    <p class="wn-caption">rig workflow show --graph prints it as a graph.</p>
+    <pre class="wn-block">$ rig workflow show --graph
+# rig 1.1.0, captured 2026-12-04
+● planned  (start)                                   start
+│    takes sha
+● implementing                                       open-pr
+│    takes pr
+● pr_open                                            merge
+│    sha = implementing, takes sha
+● merged                                             -  (final)
+
+● stopped ◀── any non-final state ↩ previous state   decide  (human)
+
+● dropped ◀── any non-final state                    -  (final) (drop)</pre>
+  </div>
+  <p>rig runs standalone; the <a href="ecosystem/">ecosystem</a> components are optional.</p>
+  <p>The rest of 1.1 is in the <a href="changelog/">changelog</a>.</p>
+</section>
+
 <section class="slot" id="push-panel" aria-labelledby="push-panel-h">
   <h2 id="push-panel-h">The narrow push</h2>
   <p>rig push takes a task id or a branch name and nothing else. It cannot push the default branch, a tag,
