@@ -691,6 +691,7 @@
 <li><code>gh release download v&lt;version&gt; -D &lt;dir&gt;</code> to a temp dir, then <code>go run ./tools/rigsign verify &lt;dir&gt;</code> prints <code>verified 5 assets</code>.</li>
 <li><code>go install github.com/AindriuB/rig/cmd/rig@v&lt;version&gt;</code> in a temp <code>GOBIN</code>, then <code>rig version</code> prints <code>&lt;version&gt;</code>.</li>
 <li><code>GOPROXY=https://proxy.golang.org GOPRIVATE= GONOPROXY= go list -m github.com/AindriuB/rig@v&lt;version&gt;</code> prints <code>github.com/AindriuB/rig v&lt;version&gt;</code> (no fallback to direct).</li>
+<li><code>gh run list -R AindriuB/rig-site --event repository_dispatch -L 1 --json workflowName,createdAt</code> shows a <code>pages</code> run created after the release was published.</li>
 </ul>
 <h2 id="if-a-step-fails">If a step fails<a class="headerlink" href="#if-a-step-fails" title="Permanent link">&para;</a></h2>
 <ul>
