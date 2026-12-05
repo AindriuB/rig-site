@@ -17,6 +17,11 @@ in the same commit.
 **Cost:** <what was hard, what was tried and abandoned, what not to retry.>
 -->
 
+## 2026-12-05 — Ecosystem section linked from landing page and docs nav
+The landing header now links to `ecosystem/`, the hero says rig runs standalone and the ecosystem components are optional, and every versioned docs build's nav ends with an Ecosystem entry pointing at `https://aindriub.github.io/rig-site/ecosystem/`. `build_nav` in `site-src/build/nav.py` is the single source, so all versions get it. Task 19.
+
+**Cost:** The first plan left `test_core_pipeline.py` out of Owns, but `build_nav` now appends the entry and `test_core_generated_nav` had to expect it; the user widened Owns on 2026-12-05 (f-ca0a). Open: f-ajcx (NOTE from the reviewer), and the hero sentence's line break falls oddly after "and the" (`hero.html:7-8`).
+
 ## 2026-11-30 — Ecosystem section at /ecosystem/
 The site now has an unversioned, hand-written `/ecosystem/` section: an overview saying rig works alone and rig-relay, rig-hq and the planned rig-ui are optional, with a pre-rendered Mermaid diagram, and a rig-hq page describing v0.2.0 (install, pointing rig-relay at hq). `site-src/ecosystem/build.py` builds it with strict MkDocs and the site theme, and `root.py` places it at `ecosystem/` beside `changelog/`. Task 18; nothing links to it yet (task 19).
 **Cost:** The root min-passing count had to be amended from 5 to 4 (f-bzmy), and the build needed a venv environment fix (f-590r). The pages are hand-written from rig-hq's README and design doc, so nothing rebuilds them on a rig-hq release. Open: f-0ggm (P3) mermaid errors cite the generated file and are off by 2 lines from the `NAV_LINKS` header; the `== 3. landing and changelog` comment in `build.sh` is stale.
