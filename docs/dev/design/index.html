@@ -570,6 +570,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../json-errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    --json failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="https://aindriub.github.io/rig-site/ecosystem/" class="md-nav__link">
         
   
@@ -966,8 +993,8 @@ anything in the tables below raises the major version.</p>
 <td>0 merged (the worktree is kept, with the reason, when it could not be removed); 1 refused, or a merge conflict that was aborted, nothing changed; 2 usage (<code>&lt;sha&gt;</code> must be the full commit id, 40 or 64 lowercase hex; a branch name, <code>HEAD</code> or an abbreviated id is refused) or any other error</td>
 </tr>
 <tr>
-<td><code>rig task move &lt;task&gt; &lt;state&gt; [--sha &lt;sha&gt;] [--pr &lt;n&gt;] [--reason &lt;text&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0 moved; 1 refused by a gate or the workflow, nothing written; 2 on any error</td>
+<td><code>rig task move &lt;task&gt; &lt;state&gt; [--sha &lt;sha&gt;] [--pr &lt;n&gt;] [--reason &lt;text&gt;] [--claim &lt;id&gt; [--release-on-refusal]] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 moved; 1 refused by a gate or the workflow, nothing written (with <code>--release-on-refusal</code> the claim is released); 2 on any error</td>
 </tr>
 <tr>
 <td><code>rig task set &lt;task&gt; --field &lt;name&gt;=&lt;value&gt;… [--json] [--repo &lt;dir&gt;]</code></td>
@@ -975,11 +1002,43 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig task count &lt;task&gt; &lt;counter&gt; [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0; 2 on any error</td>
+<td>0; 1 <code>cap-reached</code> at a budgeted cap, nothing written; 2 on any error</td>
 </tr>
 <tr>
 <td><code>rig task drop &lt;task&gt; --reason &lt;text&gt; [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
 <td>as <code>rig task move</code> to the workflow's drop state: 0 moved; 1 refused (no drop state, no transition into it, or a gate), nothing written; 2 on any error, including no <code>--reason</code></td>
+</tr>
+<tr>
+<td><code>rig task claim &lt;task&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--expect &lt;claim id&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 claimed, or already the asker's; 1 <code>claim-held</code>, <code>claim-superseded</code> or <code>holder-invalid</code>, nothing written; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig task claim release &lt;task&gt; --claim &lt;id&gt; [--reason &lt;text&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 released; 1 <code>claim-superseded</code>, nothing written; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig task claim take-over &lt;task&gt; --expect &lt;claim id&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--reason &lt;text&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 taken over; 1 <code>claim-held</code> (a live holder), <code>claim-superseded</code> or <code>holder-invalid</code>, nothing written; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig task spend &lt;task&gt; &lt;counter&gt; --reason &lt;text&gt; [--claim &lt;id&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 spent; 1 <code>cap-reached</code>, <code>claim-held</code> or <code>claim-superseded</code>, nothing written; 2 on any error, including no <code>--reason</code></td>
+</tr>
+<tr>
+<td><code>rig task situation &lt;task&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--offline] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 reported; 2 on any error, including an unknown or ambiguous task</td>
+</tr>
+<tr>
+<td><code>rig eval add &lt;task&gt; --stage &lt;s&gt; --verdict &lt;v&gt; --sha &lt;sha&gt; [--claim &lt;id&gt;] [--evidence &lt;ref&gt;]… [--base &lt;sha&gt;] [--mode full\|incremental] [--range &lt;a&gt;..&lt;b&gt;] [--spec &lt;rev&gt;] [--run &lt;id&gt;] [--criterion &lt;id&gt;=&lt;verdict&gt;]… [--flake &lt;test&gt;[=&lt;disposition&gt;]]… [--skip &lt;reason&gt;=&lt;n&gt;]… [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0 recorded; 1 <code>eval-refused</code>, <code>sha-unknown</code>, <code>claim-held</code> or <code>claim-superseded</code>, nothing written; 2 on any error, including a <code>--sha</code> that is not 40 or 64 hex characters</td>
+</tr>
+<tr>
+<td><code>rig eval list &lt;task&gt; [--stage &lt;s&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0, also for a record whose commit is missing (listed stale); 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig features [--json]</code></td>
+<td>0; 2 on any error</td>
 </tr>
 <tr>
 <td><code>rig task is &lt;task&gt; &lt;state&gt; [--repo &lt;dir&gt;]</code></td>
@@ -994,8 +1053,8 @@ anything in the tables below raises the major version.</p>
 <td>0; 2 on any error</td>
 </tr>
 <tr>
-<td><code>rig finding add &lt;task&gt; --severity &lt;sev&gt; --summary &lt;text&gt; [--path &lt;p[:line]&gt;] [--key &lt;k&gt;] [--field &lt;name&gt;=&lt;value&gt;]… [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0, also for a duplicate; 2 on any error</td>
+<td><code>rig finding add &lt;task&gt; --severity &lt;sev&gt; --summary &lt;text&gt; [--path &lt;p[:line]&gt;] [--key &lt;k&gt;] [--field &lt;name&gt;=&lt;value&gt;]… [--sha &lt;sha&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0, also for a duplicate; 1 <code>sha-unknown</code>, nothing written; 2 on any other error, including a malformed <code>--sha</code></td>
 </tr>
 <tr>
 <td><code>rig finding list &lt;task&gt; [--status &lt;s&gt;]… [--blocking] [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1006,8 +1065,8 @@ anything in the tables below raises the major version.</p>
 <td>0; 2 on any error</td>
 </tr>
 <tr>
-<td><code>rig note add [&lt;task&gt;] --kind &lt;k&gt; --text &lt;text&gt; [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0; 2 on any error</td>
+<td><code>rig note add [&lt;task&gt;] --kind &lt;k&gt; --text &lt;text&gt; [--sha &lt;sha&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
+<td>0; 1 <code>sha-unknown</code>, nothing written; 2 on any other error, including a malformed <code>--sha</code> and <code>--sha</code> with no task</td>
 </tr>
 <tr>
 <td><code>rig note list [&lt;task&gt;] [--kind &lt;k&gt;] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1131,6 +1190,21 @@ anything in the tables below raises the major version.</p>
 </tr>
 </tbody>
 </table>
+<p><strong><code>--json</code> failures.</strong> With <code>--json</code>, a failed command prints one document,
+<code>{"error": {"code", "message", "task", "gates", "details"}}</code>, on stdout; the
+exit code and stderr are unchanged. The codes, their exit codes and the commands
+that keep their own JSON are in <a href="../json-errors/">json-errors.md</a>.</p>
+<p><strong>Features.</strong> <code>rig features</code> lists what this rig can do, by name, so a caller
+does not compare versions: <code>error-codes</code> (the failure document above),
+<code>evals</code> (the workflow <code>evals</code> key and gate, <code>rig eval</code>), <code>head-awareness</code>
+(<code>--sha</code> on findings, notes and evals, and stale marks), <code>claims</code> (<code>rig task
+claim</code>, the <code>claim</code> gate, <code>--claim</code> fencing), <code>budgets</code> (the <code>budgets</code> key,
+<code>rig task spend</code>) and <code>situation</code> (<code>rig task situation</code>).</p>
+<p><strong>Claims.</strong> A claim names one holder, <code>&lt;machine&gt;/&lt;pid&gt;/&lt;start&gt;/&lt;session&gt;</code>, of
+a task's worker. Liveness is judged from that token, not from time: a claim
+never expires with age. The write and the judgement happen in one store
+update, so two sessions cannot both take a dead holder's task. Holder inputs
+and the judgement table are in the <a href="../#claims">README</a>.</p>
 <p><code>rig update --json</code> prints one object: <code>{current, target, action, path,
 check?}</code>. <code>action</code> is <code>updated</code>, <code>up-to-date</code>, <code>available</code>, <code>refused</code> or
 <code>failed</code>; <code>check</code> is <code>signature</code>, <code>checksum</code> or <code>version</code> and is present only

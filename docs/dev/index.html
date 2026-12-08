@@ -376,6 +376,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Claims
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#situation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Situation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Features
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-rig-push-will-push" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -591,6 +624,33 @@
   
   
     <li class="md-nav__item">
+      <a href="json-errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    --json failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="https://aindriub.github.io/rig-site/ecosystem/" class="md-nav__link">
         
   
@@ -687,6 +747,39 @@
     <span class="md-ellipsis">
       
         Commands
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Claims
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#situation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Situation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Features
       
     </span>
   </a>
@@ -854,9 +947,14 @@ rig task list [--state &lt;s&gt;]... [--all] [--parent &lt;task&gt; | --roots | 
 rig task parent &lt;task&gt; &lt;parent|none&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig task link &lt;task&gt; [&lt;kind&gt;:]&lt;key&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig task unlink &lt;task&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task move &lt;task&gt; &lt;state&gt; [--sha &lt;sha&gt;] [--pr &lt;n&gt;] [--reason &lt;text&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
+rig task move &lt;task&gt; &lt;state&gt; [--sha &lt;sha&gt;] [--pr &lt;n&gt;] [--reason &lt;text&gt;] [--claim &lt;id&gt; [--release-on-refusal]] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
+rig task claim &lt;task&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--expect &lt;claim id&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
+rig task claim release &lt;task&gt; --claim &lt;id&gt; [--reason &lt;text&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
+rig task claim take-over &lt;task&gt; --expect &lt;claim id&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--reason &lt;text&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
 rig task set &lt;task&gt; --field &lt;name&gt;=&lt;value&gt;... [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task count &lt;task&gt; &lt;counter&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
+rig task count &lt;task&gt; &lt;counter&gt; [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
+rig task spend &lt;task&gt; &lt;counter&gt; --reason &lt;text&gt; [--claim &lt;id&gt;] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
+rig task situation &lt;task&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--offline] [--json] [--repo &lt;dir&gt;]
 rig task graph [--format &lt;text|mermaid|dot&gt;] [--all] [--repo &lt;dir&gt;]
 rig task start &lt;task&gt; [--task-file &lt;path&gt;] [--json] [--repo &lt;dir&gt;]
 rig task finish &lt;task&gt; --sha &lt;sha&gt; [--json] [--repo &lt;dir&gt;]
@@ -864,10 +962,12 @@ rig task is &lt;task&gt; &lt;state&gt; [--repo &lt;dir&gt;]
 rig task landed &lt;task&gt; [--sha &lt;sha&gt;] [--online] [--json] [--repo &lt;dir&gt;]
 rig task log &lt;task&gt; [--json] [--repo &lt;dir&gt;]
 rig task drop &lt;task&gt; --reason &lt;text&gt; [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
-rig finding add &lt;task&gt; --severity &lt;sev&gt; --summary &lt;text&gt; [--path &lt;p[:line]&gt;] [--key &lt;k&gt;] [--field &lt;name&gt;=&lt;value&gt;]... [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
+rig finding add &lt;task&gt; --severity &lt;sev&gt; --summary &lt;text&gt; [--path &lt;p[:line]&gt;] [--key &lt;k&gt;] [--field &lt;name&gt;=&lt;value&gt;]... [--sha &lt;sha&gt;] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
 rig finding list &lt;task&gt; [--status &lt;s&gt;]... [--blocking] [--json] [--repo &lt;dir&gt;]
 rig finding set &lt;task&gt; &lt;finding&gt; --status &lt;s&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig note add [&lt;task&gt;] --kind &lt;k&gt; --text &lt;text&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
+rig eval add &lt;task&gt; --stage &lt;s&gt; --verdict &lt;v&gt; --sha &lt;sha&gt; [--claim &lt;id&gt;] [--evidence &lt;ref&gt;]... [--base &lt;sha&gt;] [--mode full|incremental] [--range &lt;a&gt;..&lt;b&gt;] [--spec &lt;rev&gt;] [--run &lt;id&gt;] [--criterion &lt;id&gt;=&lt;verdict&gt;]... [--flake &lt;test&gt;[=&lt;disposition&gt;]]... [--skip &lt;reason&gt;=&lt;n&gt;]... [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
+rig eval list &lt;task&gt; [--stage &lt;s&gt;] [--json] [--repo &lt;dir&gt;]
+rig note add [&lt;task&gt;] --kind &lt;k&gt; --text &lt;text&gt; [--sha &lt;sha&gt;] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
 rig note list [&lt;task&gt;] [--kind &lt;k&gt;] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]
 rig workflow show [--tree | --graph | --json] [--repo &lt;dir&gt;]
 rig workflow validate [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
@@ -891,7 +991,8 @@ rig login &lt;service&gt; [--url &lt;site&gt;] [--user &lt;email&gt;] [--token] 
 rig login status [--json]
 rig logout &lt;service&gt; [--url &lt;site&gt;] [--repo]   (jira; github and gitlab print the gh/glab command)
 rig version
-rig events [--since &lt;file&gt; | --cursor-file &lt;file&gt;] [--from-start] [--follow] [--json] [--repo &lt;dir&gt;]
+rig features [--json]
+rig events [--cursor &lt;name&gt; | --cursor-file &lt;file&gt; | --since &lt;file&gt;] [--from-start] [--follow] [--json] [--repo &lt;dir&gt;]
 rig hooks start [--json] [--] &lt;cmd&gt; [args...]
 rig hooks deliver [--follow | --json] [--repo &lt;dir&gt;]
 rig hooks status [--json] [--repo &lt;dir&gt;]
@@ -952,6 +1053,36 @@ is trimmed; an empty one, one with a control character, or <code>--actor</code> 
 <td><code>rig task</code>, <code>rig finding</code>, <code>rig note</code></td>
 <td>Create and read tasks, findings and notes, and move a task between states. <code>rig task is</code> answers "is it in this state?" with its exit code.</td>
 <td>0; 1 refused by a workflow gate, nothing written; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig task claim &lt;task&gt;</code>, <code>claim release</code>, <code>claim take-over</code></td>
+<td>A claim says one session owns a task's worker. See <a href="#claims">Claims</a> below. <code>claim</code> records the holder (<code>--pid</code> else <code>RIG_CLAIM_PID</code>, <code>--session</code> else <code>RIG_CLAIM_SESSION</code>); <code>release --claim &lt;id&gt;</code> clears it; <code>take-over --expect &lt;id&gt;</code> replaces a holder that is not provably dead. <code>task move --claim &lt;id&gt;</code> carries the claim into a move, and <code>--release-on-refusal</code> releases it when the move is refused.</td>
+<td>0; 1 refused (<code>claim-held</code>, <code>claim-superseded</code>, <code>holder-invalid</code>), nothing written; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig task spend &lt;task&gt; &lt;counter&gt; --reason &lt;text&gt;</code></td>
+<td>Spends one unit of a counter's budget (the workflow's <code>budgets</code> key) with a reason that stays in the log. A counter with no budget is counted like <code>rig task count</code>. <code>--json</code> prints <code>{"task","counter","spent","cap","left"}</code> (<code>cap</code> and <code>left</code> null with no budget). <code>rig task count</code> on a budgeted counter at its cap is refused the same way.</td>
+<td>0; 1 <code>cap-reached</code>, <code>claim-held</code> or <code>claim-superseded</code>, nothing written; 2 on any error, including no <code>--reason</code></td>
+</tr>
+<tr>
+<td><code>rig task situation &lt;task&gt;</code></td>
+<td>Prints, in one read and as one JSON document with or without <code>--json</code>, what a session judges a task from: state, head, evals, blocking findings, claim, budgets and pull request. It reports facts, never a next step, and writes nothing. <code>--offline</code> does not ask the forge. See <a href="#situation">Situation</a> below.</td>
+<td>0; 2 on any error, including an unknown or ambiguous task</td>
+</tr>
+<tr>
+<td><code>rig eval add &lt;task&gt;</code>, <code>rig eval list &lt;task&gt;</code></td>
+<td><code>add</code> records an evaluator's verdict for a workflow stage (the <code>evals</code> key), bound to a full commit id with <code>--sha</code>, so a gate can tell a result at the head from a stale one. <code>list</code> shows every record with <code>superseded</code> and <code>stale</code> (<code>older</code>, <code>missing</code> or <code>no-head</code>). A fenced stage needs <code>--claim</code> when the task is claimed. See <a href="workflows/#evals">docs/workflows.md</a>.</td>
+<td>0; 1 refused (<code>eval-refused</code>, <code>sha-unknown</code>, <code>claim-held</code>, <code>claim-superseded</code>), nothing written; 2 on any error, including a <code>--sha</code> that is not 40 or 64 hex characters</td>
+</tr>
+<tr>
+<td><code>rig features</code></td>
+<td>Lists what this rig can do, one name per line, sorted; <code>--json</code> prints <code>{"features": [...]}</code>. A caller asks for a feature by name instead of comparing versions. See <a href="#features">Features</a> below.</td>
+<td>0; 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig finding add --sha</code>, <code>rig note add --sha</code></td>
+<td>Records the commit the finding or note was made at. A <code>sha</code> that is not a full commit id here is refused (<code>sha-unknown</code>, exit 1; malformed is a usage error, exit 2). <code>finding list</code> and <code>note list</code> then show <code>stale: &lt;reason&gt;</code> (<code>--json</code>: <code>stale</code>, <code>staleReason</code>) when that commit is not the task's branch head. Staleness changes no status: a stale open finding still blocks.</td>
+<td>as <code>rig finding</code>, <code>rig note</code>, and 1 for <code>sha-unknown</code></td>
 </tr>
 <tr>
 <td><code>rig task show --children</code>, <code>rig task list --parent</code>, <code>--roots</code>, <code>--tree</code></td>
@@ -1035,7 +1166,7 @@ is trimmed; an empty one, one with a control character, or <code>--actor</code> 
 </tr>
 <tr>
 <td><code>rig events</code></td>
-<td>Prints every event across all tasks, and notes that belong to no task, from a cursor file, optionally following new ones. See <a href="hooks/">docs/hooks.md</a>.</td>
+<td>Prints events across all tasks, and notes that belong to no task: plain <code>rig events</code> prints the last 20, and <code>--cursor &lt;name&gt;</code> keeps a named cursor, from which it prints what is new. <code>--follow</code> keeps printing new ones. See <a href="hooks/">docs/hooks.md</a>.</td>
 <td>0; 2 on any error</td>
 </tr>
 <tr>
@@ -1080,6 +1211,159 @@ anyone who does not use rig. With no setup, rig uses a small built-in
 <code>basic</code> workflow (<code>open</code>, <code>active</code>, <code>done</code>).</p>
 <p>The command map groups every command by its first word.</p>
 <p><img alt="Every rig command grouped under its first word, with each subcommand as a node under its noun." src="assets/diagrams/index-1-light.svg#only-light" /><img alt="Every rig command grouped under its first word, with each subcommand as a node under its noun." src="assets/diagrams/index-1-dark.svg#only-dark" /></p>
+<h2 id="claims">Claims<a class="headerlink" href="#claims" title="Permanent link">&para;</a></h2>
+<p>A claim says that one session owns a task's worker. rig takes the holder as
+plain input and reads no agent harness's variables.</p>
+<p>The holder is <code>--pid &lt;n&gt;</code> else <code>RIG_CLAIM_PID</code>, and <code>--session &lt;id&gt;</code> else
+<code>RIG_CLAIM_SESSION</code> (the session must not contain <code>/</code>). The pid must be a
+running process, or the command is refused with <code>holder-invalid</code>. A holder is
+recorded as <code>&lt;machine&gt;/&lt;pid&gt;/&lt;start&gt;/&lt;session&gt;</code>, where the machine id is a
+random id kept in rig's user directory and the start time is the process's.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># a harness-neutral worker: any program can be the holder</span>
+<span class="nv">RIG_CLAIM_PID</span><span class="o">=</span><span class="nv">$$</span><span class="w"> </span><span class="nv">RIG_CLAIM_SESSION</span><span class="o">=</span>worker-1<span class="w"> </span>rig<span class="w"> </span>task<span class="w"> </span>claim<span class="w"> </span><span class="m">115</span>-docs<span class="w"> </span>--json
+</code></pre></div>
+<p>rig judges the current holder from the asking session:</p>
+<table>
+<thead>
+<tr>
+<th>holder</th>
+<th>judgement</th>
+<th><code>claim</code></th>
+<th><code>take-over --expect &lt;id&gt;</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the asker itself</td>
+<td><code>own</code></td>
+<td>succeeds, writes nothing and returns the current claim: same id, same sha</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>same machine, process still runs</td>
+<td><code>live</code></td>
+<td>refused <code>claim-held</code></td>
+<td>refused <code>claim-held</code></td>
+</tr>
+<tr>
+<td>same machine, process gone or restarted</td>
+<td><code>dead</code></td>
+<td>replaces it at once</td>
+<td>succeeds</td>
+</tr>
+<tr>
+<td>another machine, or unparseable</td>
+<td><code>unknown</code></td>
+<td>refused <code>claim-held</code></td>
+<td>succeeds</td>
+</tr>
+</tbody>
+</table>
+<p>An own <code>claim</code> or <code>take-over</code> keeps the claim id, so a session can claim
+again and keep using the id it already holds. A failed liveness check counts as
+<code>live</code>. With no claim, <code>claim</code> succeeds and
+<code>take-over</code> is refused <code>claim-superseded</code>; so is a <code>--expect</code> that is not the
+current claim's id. <strong>A claim never expires with time</strong>: no age frees it, only
+the holder's death, <code>release</code> or <code>take-over</code>. <code>release --claim &lt;id&gt;</code> of an
+older id is refused <code>claim-superseded</code>.</p>
+<p>Once a task is claimed, a <code>rig task spend</code>, an <code>eval add</code> of a fenced stage
+and a move through a <code>claim</code> gate must carry <code>--claim &lt;id&gt;</code>, else they are
+refused <code>claim-held</code>. Any <code>--claim</code> that is not the current claim is refused
+<code>claim-superseded</code>.
+<code>rig task move --claim &lt;id&gt; --release-on-refusal</code> writes a release of that
+claim, naming the refused move, when the move is refused. A move that
+succeeds keeps the claim. The workflow's <code>claim</code> gate is in
+<a href="workflows/#gates">docs/workflows.md</a>.</p>
+<h2 id="situation">Situation<a class="headerlink" href="#situation" title="Permanent link">&para;</a></h2>
+<p><code>rig task situation &lt;task&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--offline]</code> prints one
+JSON document and writes nothing:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task</code></td>
+<td><code>id</code>, <code>short</code>, <code>slug</code></td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><code>recorded</code> and <code>effective</code></td>
+</tr>
+<tr>
+<td><code>head</code></td>
+<td><code>branch</code> and <code>sha</code> (<code>""</code> with no branch)</td>
+</tr>
+<tr>
+<td><code>shas</code></td>
+<td>per state with a recorded sha: <code>sha</code>, <code>atHead</code>, <code>staleReason</code></td>
+</tr>
+<tr>
+<td><code>evals</code></td>
+<td>per stage of the workflow's <code>evals</code>: <code>stage</code>, <code>status</code> (<code>pass</code>, <code>fail</code>, <code>stale</code>, <code>missing</code>), the deciding <code>record</code>, <code>superseded</code></td>
+</tr>
+<tr>
+<td><code>findings</code></td>
+<td><code>open</code> count, and <code>blocking</code>: open findings of a blocking severity by their <code>route</code> field (<code>none</code> when unset), as short ids</td>
+</tr>
+<tr>
+<td><code>claim</code></td>
+<td>null, or <code>id</code>, <code>holder</code>, <code>since</code>, <code>sha</code>, <code>judgement</code> (without a pid: <code>live</code>, <code>dead</code> or <code>unknown</code>, never <code>own</code>)</td>
+</tr>
+<tr>
+<td><code>budgets</code></td>
+<td>per budgeted counter: <code>counter</code>, <code>spent</code>, <code>cap</code>, <code>left</code></td>
+</tr>
+<tr>
+<td><code>pr</code></td>
+<td>null with no pull request; else <code>number</code>, <code>available</code>, and with the forge <code>state</code>, <code>headSha</code> and <code>headAtShas</code>. With <code>--offline</code> or a forge failure: <code>available: false</code>, <code>error: "forge-unavailable"</code></td>
+</tr>
+<tr>
+<td><code>prComments</code></td>
+<td>always null for now</td>
+</tr>
+</tbody>
+</table>
+<h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
+<p><code>rig features</code> lists what this rig can do. Test for a name instead of
+comparing version strings.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>The rig has</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>error-codes</code></td>
+<td><code>--json</code> failures with a stable <code>code</code>, see <a href="json-errors/">docs/json-errors.md</a></td>
+</tr>
+<tr>
+<td><code>evals</code></td>
+<td>the workflow <code>evals</code> key and gate, <code>rig eval add</code> and <code>rig eval list</code></td>
+</tr>
+<tr>
+<td><code>head-awareness</code></td>
+<td><code>--sha</code> on findings and notes, and stale marks against the branch head</td>
+</tr>
+<tr>
+<td><code>claims</code></td>
+<td><code>rig task claim</code>, <code>release</code>, <code>take-over</code>, the <code>claim</code> gate and <code>--claim</code> fencing</td>
+</tr>
+<tr>
+<td><code>budgets</code></td>
+<td>the workflow <code>budgets</code> key, the implicit cap check and <code>rig task spend</code></td>
+</tr>
+<tr>
+<td><code>situation</code></td>
+<td><code>rig task situation</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="what-rig-push-will-push">What <code>rig push</code> will push<a class="headerlink" href="#what-rig-push-will-push" title="Permanent link">&para;</a></h2>
 <p>A branch is pushed only if all of these hold:</p>
 <ul>

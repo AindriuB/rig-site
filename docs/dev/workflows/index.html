@@ -427,6 +427,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#evals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evals
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#claim-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Claim gate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Budgets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hooks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -670,6 +703,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../json-errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    --json failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="https://aindriub.github.io/rig-site/ecosystem/" class="md-nav__link">
         
   
@@ -788,6 +848,39 @@
     <span class="md-ellipsis">
       
         Fields, severities and counters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#evals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evals
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#claim-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Claim gate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Budgets
       
     </span>
   </a>
@@ -1160,6 +1253,14 @@ transition leaves a final state, and that every state can be reached from
 <td><code>{"command": ["program", "arg", "{short}"]}</code></td>
 <td>the program exits 0.</td>
 </tr>
+<tr>
+<td><code>{"evals": ["tester", "code-review"]}</code></td>
+<td>each named stage, declared in the top-level <code>evals</code>, has a passing record at the branch head. See <a href="#evals">Evals</a>.</td>
+</tr>
+<tr>
+<td><code>{"claim": true}</code></td>
+<td>the task has no current claim, or the move was given <code>--claim &lt;id&gt;</code> with that claim's id. See <a href="../#claims">Claims</a>.</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>command</code> gate gets the task as JSON on standard input and has 30 seconds.
@@ -1189,6 +1290,107 @@ is used:</p>
 enum. They cannot carry <code>owns</code>. A finding's severity must be one of
 <code>findings.severities</code>; <code>NOTE</code> or any severity no <code>noOpenFindings</code> gate names
 never blocks anything.</p>
+<h3 id="evals">Evals<a class="headerlink" href="#evals" title="Permanent link">&para;</a></h3>
+<p>The top-level <code>evals</code> key declares the stages an evaluator can record with
+<code>rig eval add</code>, and who may record them. The <code>evals</code> gate then asks for a
+passing record at the head.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">"evals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"build"</span><span class="p">:</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"actors"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"implementer"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orchestrator"</span><span class="p">,</span><span class="w"> </span><span class="nt">"evidence"</span><span class="p">:</span><span class="w"> </span><span class="s2">"import:"</span><span class="w"> </span><span class="p">}],</span>
+<span class="w">              </span><span class="nt">"verdicts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"done"</span><span class="p">,</span><span class="w"> </span><span class="s2">"failed"</span><span class="p">],</span><span class="w"> </span><span class="nt">"pass"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"done"</span><span class="p">],</span><span class="w"> </span><span class="nt">"fenced"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"tester"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"actors"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"tester"</span><span class="p">],</span><span class="w"> </span><span class="nt">"verdicts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span><span class="w"> </span><span class="s2">"fail"</span><span class="p">],</span><span class="w"> </span><span class="nt">"pass"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"pass"</span><span class="p">],</span>
+<span class="w">              </span><span class="nt">"failSkips"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"no-runner"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"acceptance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"actors"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"acceptance"</span><span class="p">],</span><span class="w"> </span><span class="nt">"verdicts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"met"</span><span class="p">,</span><span class="w"> </span><span class="s2">"unmet"</span><span class="p">],</span><span class="w"> </span><span class="nt">"pass"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"met"</span><span class="p">],</span>
+<span class="w">              </span><span class="nt">"criteria"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Stage key</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>actors</code></td>
+<td>Required, not empty. Each is a name, or <code>{"name": n, "evidence": p}</code>, which allows <code>n</code> only when one <code>--evidence</code> ref starts with <code>p</code>.</td>
+</tr>
+<tr>
+<td><code>verdicts</code></td>
+<td>Required, not empty: the verdicts <code>--verdict</code> may take.</td>
+</tr>
+<tr>
+<td><code>pass</code></td>
+<td>Required: the verdicts that pass, a subset of <code>verdicts</code>.</td>
+</tr>
+<tr>
+<td><code>fenced</code></td>
+<td><code>true</code>: recording needs the current <code>--claim</code> when the task has a claim.</td>
+</tr>
+<tr>
+<td><code>criteria</code></td>
+<td><code>true</code>: a record passes only with one or more <code>--criterion &lt;id&gt;=&lt;verdict&gt;</code>, each verdict in <code>pass</code>.</td>
+</tr>
+<tr>
+<td><code>failSkips</code></td>
+<td>Skip reasons (<code>--skip &lt;reason&gt;=&lt;n&gt;</code>) that stop a record passing.</td>
+</tr>
+</tbody>
+</table>
+<p>A record passes when its verdict is in <code>pass</code>, the <code>criteria</code> rule holds, no
+<code>--flake</code> has an empty disposition, and no skip reason is in <code>failSkips</code>.</p>
+<p>The gate <code>{"evals": ["tester", "code-review"]}</code> takes the branch head. If the
+move takes <code>sha</code> and <code>--sha</code> is not the head, it fails with <code>head-moved</code>. For
+each stage, the newest record at the head decides; older ones at the head are
+superseded. A stage fails with:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evidence-missing</code></td>
+<td>there is no record at any commit</td>
+</tr>
+<tr>
+<td><code>evidence-stale</code></td>
+<td>the records are only at other commits</td>
+</tr>
+<tr>
+<td><code>evidence-failed</code></td>
+<td>the deciding record does not pass</td>
+</tr>
+</tbody>
+</table>
+<p>The message names the stage and the commit. A record whose commit is not in
+this repository is stale, never an error.</p>
+<h3 id="claim-gate">Claim gate<a class="headerlink" href="#claim-gate" title="Permanent link">&para;</a></h3>
+<p><code>{"claim": true}</code> passes when the task has no current claim, or the move was
+given <code>--claim &lt;id&gt;</code> with the current claim's id. Otherwise it fails with
+<code>claim-held</code> (no <code>--claim</code>) or <code>claim-superseded</code> (another id). Independently
+of the gate, a move given a <code>--claim</code> that is not the current one is always
+refused <code>claim-superseded</code>. Put the gate on every move a worker makes, so a
+session that lost its claim cannot move the task:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"implementing"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reviewed"</span><span class="p">,</span><span class="w"> </span><span class="nt">"gates"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"claim"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Claims, the holder inputs and the judgement table are in
+<a href="../#claims">the README</a>. A claim never expires with time.</p>
+<h3 id="budgets">Budgets<a class="headerlink" href="#budgets" title="Permanent link">&para;</a></h3>
+<p>The top-level <code>budgets</code> key caps a counter at a positive integer. The counter
+must be listed in <code>counters</code> or be a transition's <code>count</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">"counters"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rounds"</span><span class="p">],</span>
+<span class="nt">"budgets"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"rounds"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>A move whose <code>count</code> is a budgeted counter is refused with <code>cap-reached</code> and
+<code>budget rounds is spent: 4 of 4</code> once the counter has reached its cap. This is
+an implicit check on every such move, not a gate. <code>rig task spend &lt;task&gt;
+&lt;counter&gt; --reason &lt;text&gt;</code> spends one unit with no move, and is refused the
+same way at the cap; so is <code>rig task count</code>. A <code>counterBelow</code> gate is unchanged
+and a workflow may use both. <code>rig workflow show</code>, <code>explain</code> and <code>try</code> report
+the budgets, and <code>rig task situation</code> shows what is spent and left.</p>
 <h3 id="hooks">Hooks<a class="headerlink" href="#hooks" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"on"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enter:stopped"</span><span class="p">,</span><span class="w"> </span><span class="nt">"run"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"notify-user"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{short}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{reason}"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>

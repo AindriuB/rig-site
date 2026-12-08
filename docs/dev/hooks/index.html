@@ -14,6 +14,8 @@
         <link rel="prev" href="../conventions/">
       
       
+        <link rel="next" href="../json-errors/">
+      
       
         
       
@@ -664,6 +666,33 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../json-errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    --json failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1457,36 +1486,233 @@ rig hooks init &lt;hook&gt; [--json] [--repo &lt;dir&gt;]
   and runs no program.</li>
 </ul>
 <h2 id="rig-events">rig events<a class="headerlink" href="#rig-events" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>rig events [--since &lt;file&gt; | --cursor-file &lt;file&gt;] [--from-start] [--follow] [--json] [--repo &lt;dir&gt;]
+<div class="highlight"><pre><span></span><code>rig events [--cursor &lt;name&gt; | --cursor-file &lt;file&gt; | --since &lt;file&gt;] [--from-start] [--follow] [--json] [--repo &lt;dir&gt;]
 </code></pre></div>
-<p>Prints every event across all tasks, plus notes that belong to no task, from a
-cursor.</p>
+<p>Prints events across all tasks, plus notes that belong to no task. A "cursor
+flag" is <code>--cursor</code>, <code>--cursor-file</code> or <code>--since</code>.</p>
 <ul>
 <li><strong>Output.</strong> One line per event: time, task slug (<code>-</code> for a repository note),
   kind and actor. With <code>--json</code>, one object per line, in the payload shape
   above: <code>{"format": 1, "event": ..., "task": ...}</code>, with no <code>effective</code>. The
   <code>task</code> is the task as recorded right after that event.</li>
-<li><strong>Where it starts.</strong> With no cursor, <code>rig events</code> starts at the current end of
-  every log and prints nothing old. <code>--from-start</code> replays everything.</li>
-<li><strong>The cursor file.</strong> <code>--cursor-file &lt;file&gt;</code> reads the cursor if the file
-  exists, and rewrites it after every scan. A missing file starts at the
-  current end (or at the beginning with <code>--from-start</code>). <code>--since &lt;file&gt;</code>
-  reads a cursor but never writes it. The two are exclusive. The cursor is a
-  file because one for thousands of tasks is too long for a command line. Its
-  format is opaque: do not edit it.</li>
-<li><strong><code>--follow</code>.</strong> Scans every second until interrupted, so an event written
-  while you were busy is seen on the next scan.</li>
-<li><strong>Held logs.</strong> If a task's log has lines this rig cannot read (written by a
-  newer rig), the feed does not advance past that task and prints
-  <code>rig events: &lt;task&gt; held: &lt;n&gt; unreadable lines in its log</code> on standard error,
-  once when the log becomes held. A held log stays held until it can be read:
-  after you upgrade, the events are delivered and
-  <code>rig events: &lt;task&gt; no longer held</code> is printed once. They are never skipped
-  silently. <code>rig hooks deliver</code> warns the same way, once for each hook.</li>
-<li><strong>Order.</strong> Each task's events come in order. There is no order across tasks.</li>
-<li><strong>Delivery.</strong> At least once across a crash between printing and saving. Use
-  the event <code>id</code> to deduplicate.</li>
+<li><strong>Where it starts.</strong></li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>invocation</th>
+<th>starts at</th>
+<th>prints</th>
+<th>writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no cursor flag, no <code>--follow</code>, no <code>--from-start</code></td>
+<td>n/a</td>
+<td>the last 20 events in global time order (all if fewer)</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>no cursor flag, <code>--from-start</code></td>
+<td>the beginning</td>
+<td>every event</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>no cursor flag, <code>--follow</code></td>
+<td>the current end of every log</td>
+<td>new events per scan</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>--cursor &lt;name&gt;</code>, cursor saved</td>
+<td>the saved cursor</td>
+<td>events after it</td>
+<td>the cursor after every scan</td>
+</tr>
+<tr>
+<td><code>--cursor &lt;name&gt;</code>, none saved</td>
+<td>the current end, or the beginning with <code>--from-start</code></td>
+<td>as <code>--cursor-file</code> with a missing file</td>
+<td>the cursor after every scan</td>
+</tr>
+<tr>
+<td><code>--cursor-file</code>, <code>--since</code></td>
+<td>as below</td>
+<td>as below</td>
+<td>as below</td>
+</tr>
+<tr>
+<td>- <strong>Named cursors.</strong> <code>--cursor &lt;name&gt;</code> keeps the cursor in</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>&lt;git common dir&gt;/rig/cursors/&lt;name&gt;</code>, in the same opaque format as</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>--cursor-file</code>; the folder is created when missing. All worktrees of a</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>repository share it, and <code>--repo</code> selects the repository. A name matches</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>^[a-z0-9][a-z0-9-]{0,39}$</code>. There is no default name: a shared default</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>would let one consumer consume another's events. Any two cursor flags</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>together, or a name that does not match, exit 2 with code <code>usage</code> and write</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>nothing.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>The cursor file.</strong> <code>--cursor-file &lt;file&gt;</code> reads the cursor if the file</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>exists, and rewrites it after every scan. A missing file starts at the</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>current end (or at the beginning with <code>--from-start</code>). <code>--since &lt;file&gt;</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>reads a cursor but never writes it. The cursor is a file because one for</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>thousands of tasks is too long for a command line. Its format is opaque: do</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>not edit it.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong><code>--follow</code>.</strong> Scans every second until interrupted, so an event written</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>while you were busy is seen on the next scan.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>Held logs.</strong> If a task's log has lines this rig cannot read (written by a</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>newer rig), the feed does not advance past that task and prints</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>rig events: &lt;task&gt; held: &lt;n&gt; unreadable lines in its log</code> on standard error,</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>once when the log becomes held. A held log stays held until it can be read:</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>after you upgrade, the events are delivered and</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>rig events: &lt;task&gt; no longer held</code> is printed once. They are never skipped</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>silently. <code>rig hooks deliver</code> warns the same way, once for each hook.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>Order.</strong> Every scan prints in global time order, compared as instants. Each</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>task's events keep their write order. Equal times go to the log whose ref</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>sorts first in byte order.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>Delivery.</strong> At least once across a crash between printing and saving. Use</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>the event <code>id</code> to deduplicate.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
 <h2 id="--once-make-a-write-safe-to-repeat"><code>--once</code>: make a write safe to repeat<a class="headerlink" href="#--once-make-a-write-safe-to-repeat" title="Permanent link">&para;</a></h2>
 <p>A queued hook can run twice for one event, and a hook that writes back with
 <code>rig</code> would then write twice. <code>--once &lt;k&gt;</code> makes the write happen once:</p>
