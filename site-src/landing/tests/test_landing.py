@@ -350,3 +350,9 @@ def test_duplicate_capture_names_raise(tmp_path):
     (src / "captures" / "04-push.txt").write_text("b")
     with pytest.raises(build.BuildError, match=r"04-push\.txt.*01-push\.txt"):
         build.load_captures(src)
+
+
+def test_workflow_evidence_example_precedes_terminal(page):
+    assert "Agentic development workflows, tracked in Git." in page
+    assert page.index("New commit? Check it again.") < page.index("What it prints")
+    assert "It cannot satisfy the gate for <code>B</code>." in page

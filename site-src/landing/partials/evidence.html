@@ -1,0 +1,9 @@
+<section class="slot evidence" aria-labelledby="evidence-h">
+  <h2 id="evidence-h">New commit? Check it again.</h2>
+  <p>A workflow can require passing tests on the current commit before a task advances.</p>
+  <ol class="evidence-steps">
+    <li><strong>Tests pass</strong><span>Rig records the result for commit <code>A</code>.</span></li>
+    <li><strong>A new commit lands</strong><span>Commit <code>B</code> becomes the revision to verify.</span></li>
+    <li><strong>The task waits</strong><span>The result for <code>A</code> stays in the history. It cannot satisfy the gate for <code>B</code>.</span></li>
+  </ol>
+</section>
