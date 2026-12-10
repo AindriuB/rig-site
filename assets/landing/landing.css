@@ -62,6 +62,16 @@ h2 { font-size: 1.6rem; margin: 3rem 0 0.5rem; }
 
 .site-footer { padding-top: 3rem; padding-bottom: 3rem; color: var(--rig-text-muted); }
 
+.evidence-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  padding-inline-start: 1.5rem;
+}
+.evidence-steps li { padding-inline-end: 0.5rem; }
+.evidence-steps strong, .evidence-steps span { display: block; }
+.evidence-steps span { color: var(--rig-text-muted); }
+
 /* Visual 4: one interface over two forges. */
 .forges-figure { margin: 1rem 0 0; }
 .forges-figure figcaption { color: var(--rig-text-muted); font-size: 0.9rem; }
