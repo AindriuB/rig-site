@@ -110,6 +110,10 @@ def build(out: Path, src: Path = HERE) -> None:
     if theme.exists():
         shutil.rmtree(theme)
     shutil.copytree(THEME_ASSETS, theme)
+    # Files that must sit unchanged at the site root, such as search-engine verification.
+    static = src / "static"
+    if static.is_dir():
+        shutil.copytree(static, out, dirs_exist_ok=True)
 
 
 def main(argv=None) -> int:

@@ -63,6 +63,11 @@ def test_theme_assets_copied_exactly(out):
             assert (out / "assets" / "theme" / p.relative_to(THEME)).read_bytes() == p.read_bytes()
 
 
+def test_google_verification_served_unchanged_at_root(out):
+    name = "google03ed875f1d6fbd4b.html"
+    assert (out / name).read_bytes() == f"google-site-verification: {name}".encode()
+
+
 def test_missing_partial_fails(tmp_path):
     src = make_src(tmp_path, "<!-- include: nope -->", {})
     with pytest.raises(build.BuildError):
