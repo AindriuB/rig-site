@@ -97,7 +97,7 @@ def test_core_generated_config(built):
     cfg = yaml.load((vdir(built, "0.3") / "mkdocs.yml").read_text(), Loader=_TagLoader)
     assert cfg["INHERIT"] == "theme/mkdocs.theme.yml"
     assert cfg["site_name"] == "rig" and cfg["edit_uri"] == "" and cfg["strict"] is True
-    assert cfg["site_url"] == "https://aindriub.github.io/rig-site/docs/0.3/"
+    assert cfg["site_url"] == "https://aindriub.github.io/rig-site/docs/"
     assert cfg["repo_url"] == "https://github.com/AindriuB/rig"
     assert cfg["validation"] == {
         "nav": {"omitted_files": "warn", "not_found": "warn", "absolute_links": "warn"},
@@ -108,6 +108,14 @@ def test_core_generated_config(built):
         "admonition", "pymdownx.details", "pymdownx.superfences", "pymdownx.highlight",
         "pymdownx.inlinehilite", "tables", "attr_list", "md_in_html",
         {"toc": {"permalink": True, "slugify": ("slugify", {"case": "lower"})}}]
+
+
+@pytest.mark.parametrize("page", ["", "workflows/"])
+def test_core_canonical_is_the_deployed_address(built, page):
+    path = f"docs/0.3/{page}index.html"
+    html = subprocess.run(["git", "-C", str(built / "site-repo"), "show", f"gh-pages:{path}"],
+                          capture_output=True, text=True, check=True).stdout
+    assert f'<link rel="canonical" href="https://aindriub.github.io/rig-site/docs/0.3/{page}">' in html
 
 
 def test_core_github_heading_ids(built):

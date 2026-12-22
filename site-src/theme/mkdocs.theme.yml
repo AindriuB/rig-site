@@ -1,6 +1,9 @@
 # Pulled in by each generated config via INHERIT. Paths are relative to a build
 # dir with this theme's overrides at theme/overrides and its assets under the
 # docs dir at assets/theme/.
+site_description: >-
+  Rig is a free, open-source CLI with workflow gates and an event log for
+  coding agents. It works with GitHub, GitLab and Jira.
 theme:
   name: material
   font: false

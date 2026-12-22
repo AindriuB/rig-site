@@ -10,7 +10,8 @@ import yaml
 from context import BuildError, VersionContext
 from links import rewrite_links
 
-SITE_URL = "https://aindriub.github.io/rig-site/docs/{id}/"
+# mike appends the version when it deploys, so this must not name one.
+SITE_URL = "https://aindriub.github.io/rig-site/docs/"
 
 # Copied from data-prism's mkdocs.yml.
 VALIDATION = {
@@ -110,7 +111,7 @@ def write_config(ctx: VersionContext, nav: list) -> Path:
     config = {
         "INHERIT": "theme/mkdocs.theme.yml",
         "site_name": "rig",
-        "site_url": SITE_URL.format(id=ctx.id),
+        "site_url": SITE_URL,
         "repo_url": "https://github.com/AindriuB/rig",
         "edit_uri": "",
         "strict": True,
