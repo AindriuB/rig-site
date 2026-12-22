@@ -320,6 +320,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#install" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -428,6 +439,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#behind-a-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Behind a proxy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -442,21 +470,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#development" class="md-nav__link">
+  <a href="#contributing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Development
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#releasing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Releasing
+        Contributing
       
     </span>
   </a>
@@ -551,6 +568,33 @@
     
   
     Release runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
   
 
     
@@ -698,6 +742,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#install" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -806,6 +861,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#behind-a-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Behind a proxy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -820,21 +892,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#development" class="md-nav__link">
+  <a href="#contributing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Development
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#releasing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Releasing
+        Contributing
       
     </span>
   </a>
@@ -870,28 +931,78 @@
 
 
 <h1 id="rig">rig<a class="headerlink" href="#rig" title="Permanent link">&para;</a></h1>
-<p><code>rig</code> is a small command-line tool for the mechanical parts of a
-branch-per-task workflow: pushing a task branch, opening and reading pull
-requests, waiting for CI, keeping tasks, findings and notes, and printing where
-the work stands. It was built for loops where coding agents run these
-steps many times a day, but it does not depend on any particular loop.</p>
-<p>It exists for two reasons:</p>
+<p><strong>An agent's "tests pass" expires when the code changes.</strong></p>
+<p><code>rig</code> is a command-line tool that tracks the work of coding agents such as
+Claude Code and Codex, and enforces workflow rules you write. A workflow can
+tie each test or review result to a commit. When a new commit lands, the old
+result stops counting and rig refuses to move the task on:</p>
+<div class="highlight"><pre><span></span><code>$ rig task move fix-login tested
+rig task move: open → tested refused by its gates
+  evals: tests: newest record is at 05958ee; head is d7d9295
+</code></pre></div>
 <ul>
+<li><strong>Rules you define.</strong> A workflow file says which states a task passes through
+  and what must be true before each move: a passing result at the current
+  commit, no open blocking findings, a cap on retry rounds, or any command of
+  your own. See <a href="workflows/">docs/workflows.md</a>.</li>
+<li><strong>Tasks that outlive the session.</strong> Tasks, findings and notes live in your
+  repository's git directory, outside any branch, so the next agent session can
+  pick up where the last one stopped. There is no server and no account.</li>
 <li><strong>A narrow push.</strong> <code>rig push</code> takes a task id or a branch name and nothing
   else. It cannot push the default branch, a tag, a refspec or a force push,
   so it is safe to allow without a prompt.</li>
-<li><strong>One interface over two forges.</strong> The same commands and the same output
-  work on GitHub and GitLab. rig runs <code>gh</code> or <code>glab</code> underneath and uses the
-  login you already have. It stores a token only for Jira, which has no such
-  tool, and then in the OS keychain.</li>
-<li><strong>Tasks and rules you define.</strong> Tasks, findings and notes live in your
-  repository's git directory, outside any branch. A workflow file you write
-  says which states a task passes through and what must be true before each
-  move, and rig refuses a move that breaks it. See
-  <a href="workflows/">docs/workflows.md</a>.</li>
+<li><strong>GitHub, GitLab and Jira.</strong> The same commands open pull requests and wait
+  for CI on both forges, through the <code>gh</code> or <code>glab</code> login you already have.
+  Tasks can link to Jira, GitHub or GitLab issues. rig stores a token only for
+  Jira, in the OS keychain unless you choose a file.</li>
 </ul>
+<p>Any agent, CI job or person that can run a command can use rig: it has JSON
+output and stable exit codes. It records who made each change but does not
+authenticate them, so treat its gates as guard rails for cooperating agents,
+not as a security boundary.</p>
+<h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
+<p>Try the refusal above in any git repository that has a commit. It needs no
+GitHub or GitLab login. First install rig:</p>
+<div class="highlight"><pre><span></span><code>go<span class="w"> </span>install<span class="w"> </span>github.com/AindriuB/rig/cmd/rig@latest
+</code></pre></div>
+<p>Save this workflow as <code>workflow.json</code>. A task can become <code>tested</code> only with a
+passing <code>tests</code> result at the head of its branch:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tested"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"initial"</span><span class="p">:</span><span class="w"> </span><span class="s2">"open"</span><span class="p">,</span><span class="w"> </span><span class="nt">"branch"</span><span class="p">:</span><span class="w"> </span><span class="s2">"task/{slug}"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"states"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"open"</span><span class="p">:</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"implement"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"tested"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"merge"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"done"</span><span class="p">:</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="nt">"final"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"evals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"tests"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"actors"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"tester"</span><span class="p">],</span><span class="w"> </span><span class="nt">"verdicts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span><span class="w"> </span><span class="s2">"fail"</span><span class="p">],</span><span class="w"> </span><span class="nt">"pass"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"pass"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"transitions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"open"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tested"</span><span class="p">,</span><span class="w"> </span><span class="nt">"gates"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"evals"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"tests"</span><span class="p">]</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tested"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"done"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Create a task, record a passing result, then add a commit:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">RIG_WORKFLOW</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/workflow.json"</span>
+rig<span class="w"> </span>task<span class="w"> </span>new<span class="w"> </span>--slug<span class="w"> </span>fix-login<span class="w"> </span>--title<span class="w"> </span><span class="s2">"Fix the login redirect"</span>
+
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>task/fix-login
+git<span class="w"> </span>commit<span class="w"> </span>--allow-empty<span class="w"> </span>-m<span class="w"> </span><span class="s2">"fix login"</span>
+rig<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>add<span class="w"> </span>fix-login<span class="w"> </span>--stage<span class="w"> </span>tests<span class="w"> </span>--verdict<span class="w"> </span>pass<span class="w"> </span>--actor<span class="w"> </span>tester<span class="w"> </span>--sha<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span>
+
+git<span class="w"> </span>commit<span class="w"> </span>--allow-empty<span class="w"> </span>-m<span class="w"> </span><span class="s2">"one more tweak"</span>
+rig<span class="w"> </span>task<span class="w"> </span>move<span class="w"> </span>fix-login<span class="w"> </span>tested<span class="w">    </span><span class="c1"># refused: the result is for the older commit</span>
+</code></pre></div>
+<p>Record a result for the new commit, and the move goes through:</p>
+<div class="highlight"><pre><span></span><code>rig<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>add<span class="w"> </span>fix-login<span class="w"> </span>--stage<span class="w"> </span>tests<span class="w"> </span>--verdict<span class="w"> </span>pass<span class="w"> </span>--actor<span class="w"> </span>tester<span class="w"> </span>--sha<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span>
+rig<span class="w"> </span>task<span class="w"> </span>move<span class="w"> </span>fix-login<span class="w"> </span>tested
+</code></pre></div>
+<p>In real use, whatever runs your tests records the result. For a workflow with
+pull request states, <code>rig init --template pr-gated</code> writes a starter file.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<p>rig needs Go 1.27 or later, <code>git</code>, and <code>gh</code> (GitHub) or <code>glab</code> (GitLab).</p>
+<p>rig needs <code>git</code>, and <code>gh</code> (GitHub) or <code>glab</code> (GitLab) for its forge commands.
+Building it with <code>go install</code> needs Go 1.27 or later:</p>
 <div class="highlight"><pre><span></span><code>go<span class="w"> </span>install<span class="w"> </span>github.com/AindriuB/rig/cmd/rig@latest
 </code></pre></div>
 <p>Release binaries for five platforms, with a <code>SHA256SUMS</code> file and its
@@ -927,286 +1038,58 @@ never changes the command's exit code. It does nothing in CI (<code>CI</code> se
 stderr is not a terminal, with <code>--json</code>, for <code>rig update</code> and <code>rig version</code>,
 and when the check cannot reach GitHub within 2 seconds.</p>
 <h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>rig push &lt;task|branch&gt; [--worktree &lt;path&gt;]
-rig clean [--apply] [--online] [--fetch] [--dropped] [--min-age &lt;dur&gt;] [--keep &lt;branch&gt;]... [--include-ignored] [--no-open-files-check] [--no-sizes] [--json] [--repo &lt;dir&gt;] [--branch &lt;exact&gt; [--sha &lt;sha&gt;]]
-rig pr view [&lt;pr|branch&gt; | --task &lt;id&gt;] [--json] [--repo &lt;dir&gt;]
-rig pr list [--mine] [--head &lt;branch&gt;] [--state open|closed|merged] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]
-rig pr checks [&lt;pr|branch&gt; | --task &lt;id&gt;] [--json] [--repo &lt;dir&gt;]
-rig pr open --head &lt;branch&gt; --title &lt;text&gt; [--base &lt;branch&gt;] [--body &lt;text&gt;] [--draft] [--repo &lt;dir&gt;]
-rig pr wait &lt;pr-number | --run &lt;run-id&gt;&gt; [--repo &lt;dir&gt;]
-rig status [--json]
-rig task new --slug &lt;s&gt; --title &lt;text&gt; [--body &lt;text&gt; | --body-file &lt;path&gt;] [--field &lt;name&gt;=&lt;value&gt;]... [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task new --from [&lt;kind&gt;:]&lt;key&gt; [--state &lt;s&gt;] [--slug &lt;s&gt;] [--field &lt;name&gt;=&lt;value&gt;]... [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task show &lt;task&gt; [--findings] [--notes] [--history] [--children] [--format &lt;text|json|markdown&gt; | --json | --markdown] [--repo &lt;dir&gt;]
-rig task edit &lt;task&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task list [--state &lt;s&gt;]... [--all] [--parent &lt;task&gt; | --roots | --tree] [--format &lt;text|json|markdown&gt; | --json | --markdown] [--repo &lt;dir&gt;]
-rig task parent &lt;task&gt; &lt;parent|none&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task link &lt;task&gt; [&lt;kind&gt;:]&lt;key&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task unlink &lt;task&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task move &lt;task&gt; &lt;state&gt; [--sha &lt;sha&gt;] [--pr &lt;n&gt;] [--reason &lt;text&gt;] [--claim &lt;id&gt; [--release-on-refusal]] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
-rig task claim &lt;task&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--expect &lt;claim id&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task claim release &lt;task&gt; --claim &lt;id&gt; [--reason &lt;text&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task claim take-over &lt;task&gt; --expect &lt;claim id&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--reason &lt;text&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task set &lt;task&gt; --field &lt;name&gt;=&lt;value&gt;... [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig task count &lt;task&gt; &lt;counter&gt; [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
-rig task spend &lt;task&gt; &lt;counter&gt; --reason &lt;text&gt; [--claim &lt;id&gt;] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
-rig task situation &lt;task&gt; [--pid &lt;n&gt;] [--session &lt;id&gt;] [--offline] [--json] [--repo &lt;dir&gt;]
-rig task graph [--format &lt;text|mermaid|dot&gt;] [--all] [--repo &lt;dir&gt;]
-rig task start &lt;task&gt; [--task-file &lt;path&gt;] [--json] [--repo &lt;dir&gt;]
-rig task finish &lt;task&gt; --sha &lt;sha&gt; [--json] [--repo &lt;dir&gt;]
-rig task is &lt;task&gt; &lt;state&gt; [--repo &lt;dir&gt;]
-rig task landed &lt;task&gt; [--sha &lt;sha&gt;] [--online] [--json] [--repo &lt;dir&gt;]
-rig task log &lt;task&gt; [--json] [--repo &lt;dir&gt;]
-rig task drop &lt;task&gt; --reason &lt;text&gt; [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
-rig finding add &lt;task&gt; --severity &lt;sev&gt; --summary &lt;text&gt; [--path &lt;p[:line]&gt;] [--key &lt;k&gt;] [--field &lt;name&gt;=&lt;value&gt;]... [--sha &lt;sha&gt;] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
-rig finding list &lt;task&gt; [--status &lt;s&gt;]... [--blocking] [--json] [--repo &lt;dir&gt;]
-rig finding set &lt;task&gt; &lt;finding&gt; --status &lt;s&gt; [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig eval add &lt;task&gt; --stage &lt;s&gt; --verdict &lt;v&gt; --sha &lt;sha&gt; [--claim &lt;id&gt;] [--evidence &lt;ref&gt;]... [--base &lt;sha&gt;] [--mode full|incremental] [--range &lt;a&gt;..&lt;b&gt;] [--spec &lt;rev&gt;] [--run &lt;id&gt;] [--criterion &lt;id&gt;=&lt;verdict&gt;]... [--flake &lt;test&gt;[=&lt;disposition&gt;]]... [--skip &lt;reason&gt;=&lt;n&gt;]... [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
-rig eval list &lt;task&gt; [--stage &lt;s&gt;] [--json] [--repo &lt;dir&gt;]
-rig note add [&lt;task&gt;] --kind &lt;k&gt; --text &lt;text&gt; [--sha &lt;sha&gt;] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--json] [--repo &lt;dir&gt;]
-rig note list [&lt;task&gt;] [--kind &lt;k&gt;] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]
-rig workflow show [--tree | --graph | --json] [--repo &lt;dir&gt;]
-rig workflow validate [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
-rig workflow explain [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
-rig workflow try [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]
-rig workflow diff &lt;file&gt; [--json] [--repo &lt;dir&gt;]
-rig next [--who agent|human] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]
-rig context &lt;task&gt; [--budget &lt;tokens&gt;] [--format &lt;text|json|markdown&gt; | --json | --markdown] [--repo &lt;dir&gt;]
-rig config get &lt;key&gt; [--global|--repo|--local] [--json]
-rig config set &lt;key&gt; &lt;value&gt; --global|--repo|--local
-rig config unset &lt;key&gt; --global|--repo|--local
-rig config list [--global|--repo|--local] [--show-origin] [--json]
-rig tracker pull &lt;key&gt; | --query &lt;q&gt; | --label &lt;l&gt; [--children[=&lt;depth&gt;]] [--limit &lt;n&gt;] [--state &lt;s&gt;] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig tracker push &lt;task&gt; [--tree] [--dry-run] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig tracker refresh [&lt;task&gt; | --all] [--dry-run] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]
-rig tracker report &lt;task&gt; [--status] [--comment pr|state|summary] [--include findings|notes]... [--dry-run] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--if-linked] [--json] [--repo &lt;dir&gt;]
-rig tracker show &lt;key&gt; [--json] [--repo &lt;dir&gt;]
-rig tracker status [--json] [--repo &lt;dir&gt;]
-rig login                                  (the forge, then Jira when tracker.kind is jira)
-rig login &lt;service&gt; [--url &lt;site&gt;] [--user &lt;email&gt;] [--token] [--repo] [--store keychain|file]   (github, gitlab or jira; the flags are for jira; --token stores a personal access token, with no user; --pat is the 0.4.0 name and still works)
-rig login status [--json]
-rig logout &lt;service&gt; [--url &lt;site&gt;] [--repo]   (jira; github and gitlab print the gh/glab command)
-rig version
-rig features [--json]
-rig events [--cursor &lt;name&gt; | --cursor-file &lt;file&gt; | --since &lt;file&gt;] [--from-start] [--follow] [--json] [--repo &lt;dir&gt;]
-rig hooks start [--json] [--] &lt;cmd&gt; [args...]
-rig hooks deliver [--follow | --json] [--repo &lt;dir&gt;]
-rig hooks status [--json] [--repo &lt;dir&gt;]
-rig hooks retry &lt;hook&gt; [--repo &lt;dir&gt;]
-rig hooks skip &lt;hook&gt; &lt;event&gt; [--repo &lt;dir&gt;]
-rig hooks init &lt;hook&gt; [--json] [--repo &lt;dir&gt;]
-rig init --template &lt;name&gt; [--out &lt;file&gt;] [--force] [--json]
-rig update [--check] [--to &lt;version&gt;] [--json]
-rig help [&lt;command&gt; | --all]
+<div class="highlight"><pre><span></span><code>usage: rig &lt;command&gt;
+
+Tasks:
+  rig task &lt;subcommand&gt;                     Create, show, list and move tasks
+
+Findings and notes:
+  rig finding &lt;subcommand&gt;                  Record and list review findings
+  rig note &lt;subcommand&gt;                     Add and list notes
+  rig eval &lt;subcommand&gt;                     Record and list evaluator verdicts
+
+Planning:
+  rig workflow &lt;subcommand&gt;                 Show or check the workflow
+  rig next                                  List the tasks that are ready to work on
+  rig context &lt;task&gt;                        Print the context an agent needs for a task
+  rig status                                Show a summary of tasks by state
+
+Branches and pull requests:
+  rig push &lt;task|branch&gt;                    Push a task or record branch to origin
+  rig clean                                 Remove stale worktrees, branches and build output
+  rig pr &lt;subcommand&gt;                       View, list, open and wait for pull requests
+
+Tracker:
+  rig tracker &lt;subcommand&gt;                  Pull, push, refresh and report tracker issues
+
+Hooks:
+  rig hooks &lt;subcommand&gt;                    Start, deliver and inspect queued hooks
+  rig events                                List events across all tasks, from a cursor
+
+Setup:
+  rig init --template &lt;name&gt;                Write a starter workflow file
+  rig config &lt;subcommand&gt;                   Get, set and list config values
+  rig login [&lt;service&gt;]                     Log in to github, gitlab or jira, or show login status
+  rig logout &lt;service&gt;                      Log out of jira; github/gitlab print the gh/glab command
+  rig update                                Update rig to the latest release
+  rig version                               Print the rig version
+  rig features                              List what this rig can do, by name
+
+Help:
+  rig help [&lt;command&gt; | --all]              Show a command's forms, or every command
 </code></pre></div>
-<p><code>rig help</code>, <code>rig -h</code> and <code>rig --help</code> print one line per command, under topic
-headings. <code>rig help &lt;command&gt;</code> and <code>rig &lt;command&gt; --help</code> print that command's
-forms, for example <code>rig help task</code>. <code>rig help --all</code> prints every form with its
-flags; its text is the stable full list for scripts. Bare <code>rig</code>, and a command
-group such as <code>rig task</code> with no subcommand, print the same help to stderr and
-exit 2.</p>
-<p><code>--actor &lt;name&gt;</code> (alias <code>--role &lt;name&gt;</code>) is accepted by the commands above that
-write the store, and by no other. It sets the actor recorded on each event the
-command writes: a label for the audit trail, not authentication. The actor is
-the flag, else <code>$RIG_ACTOR</code>, else git's <code>user.name</code>, else <code>unknown</code>. The value
-is trimmed; an empty one, one with a control character, or <code>--actor</code> and
-<code>--role</code> given with different values is exit 2, with nothing written.</p>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>What it does</th>
-<th>Exit codes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>rig push &lt;task\|branch&gt;</code></td>
-<td>Pushes one branch to <code>origin</code>. A task resolves to its branch: a task in the store (by slug, short id or id) to <code>task/&lt;slug&gt;</code> when a task file <code>&lt;slug&gt;.md</code> exists, else to the branch recorded on the task, a task file named exactly <code>&lt;task&gt;.md</code> to <code>task/&lt;task&gt;</code>, and last the old prefix lookup, so <code>07</code> still resolves to <code>task/07-&lt;slug&gt;</code>. A literal branch name is pushed as it is.</td>
-<td>0 pushed; 1 the push failed; 2 refused, git never ran</td>
-</tr>
-<tr>
-<td><code>rig pr view</code>, <code>checks</code>, <code>list</code></td>
-<td>Prints pull requests and their CI state in one neutral form.</td>
-<td>0; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig pr open</code></td>
-<td>Opens a pull request for a branch that is already pushed. It never pushes.</td>
-<td>0; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig pr wait</code></td>
-<td>Blocks until a pull request's checks, or one CI run, finish.</td>
-<td>0 green; 1 red; 2 error or timeout</td>
-</tr>
-<tr>
-<td><code>rig status</code></td>
-<td>Prints the handoff note, task files, worktrees and open pull requests, then a view of the store: open tasks with their effective states, and open findings. The store view reads only local data and makes no network call.</td>
-<td>0; 2 on a usage error</td>
-</tr>
-<tr>
-<td><code>rig task</code>, <code>rig finding</code>, <code>rig note</code></td>
-<td>Create and read tasks, findings and notes, and move a task between states. <code>rig task is</code> answers "is it in this state?" with its exit code.</td>
-<td>0; 1 refused by a workflow gate, nothing written; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig task claim &lt;task&gt;</code>, <code>claim release</code>, <code>claim take-over</code></td>
-<td>A claim says one session owns a task's worker. See <a href="#claims">Claims</a> below. <code>claim</code> records the holder (<code>--pid</code> else <code>RIG_CLAIM_PID</code>, <code>--session</code> else <code>RIG_CLAIM_SESSION</code>); <code>release --claim &lt;id&gt;</code> clears it; <code>take-over --expect &lt;id&gt;</code> replaces a holder that is not provably dead. <code>task move --claim &lt;id&gt;</code> carries the claim into a move, and <code>--release-on-refusal</code> releases it when the move is refused.</td>
-<td>0; 1 refused (<code>claim-held</code>, <code>claim-superseded</code>, <code>holder-invalid</code>), nothing written; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig task spend &lt;task&gt; &lt;counter&gt; --reason &lt;text&gt;</code></td>
-<td>Spends one unit of a counter's budget (the workflow's <code>budgets</code> key) with a reason that stays in the log. A counter with no budget is counted like <code>rig task count</code>. <code>--json</code> prints <code>{"task","counter","spent","cap","left"}</code> (<code>cap</code> and <code>left</code> null with no budget). <code>rig task count</code> on a budgeted counter at its cap is refused the same way.</td>
-<td>0; 1 <code>cap-reached</code>, <code>claim-held</code> or <code>claim-superseded</code>, nothing written; 2 on any error, including no <code>--reason</code></td>
-</tr>
-<tr>
-<td><code>rig task situation &lt;task&gt;</code></td>
-<td>Prints, in one read and as one JSON document with or without <code>--json</code>, what a session judges a task from: state, head, evals, blocking findings, claim, budgets and pull request. It reports facts, never a next step, and writes nothing. <code>--offline</code> does not ask the forge. See <a href="#situation">Situation</a> below.</td>
-<td>0; 2 on any error, including an unknown or ambiguous task</td>
-</tr>
-<tr>
-<td><code>rig eval add &lt;task&gt;</code>, <code>rig eval list &lt;task&gt;</code></td>
-<td><code>add</code> records an evaluator's verdict for a workflow stage (the <code>evals</code> key), bound to a full commit id with <code>--sha</code>, so a gate can tell a result at the head from a stale one. <code>list</code> shows every record with <code>superseded</code> and <code>stale</code> (<code>older</code>, <code>missing</code> or <code>no-head</code>). A fenced stage needs <code>--claim</code> when the task is claimed. See <a href="workflows/#evals">docs/workflows.md</a>.</td>
-<td>0; 1 refused (<code>eval-refused</code>, <code>sha-unknown</code>, <code>claim-held</code>, <code>claim-superseded</code>), nothing written; 2 on any error, including a <code>--sha</code> that is not 40 or 64 hex characters</td>
-</tr>
-<tr>
-<td><code>rig features</code></td>
-<td>Lists what this rig can do, one name per line, sorted; <code>--json</code> prints <code>{"features": [...]}</code>. A caller asks for a feature by name instead of comparing versions. See <a href="#features">Features</a> below.</td>
-<td>0; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig finding add --sha</code>, <code>rig note add --sha</code></td>
-<td>Records the commit the finding or note was made at. A <code>sha</code> that is not a full commit id here is refused (<code>sha-unknown</code>, exit 1; malformed is a usage error, exit 2). <code>finding list</code> and <code>note list</code> then show <code>stale: &lt;reason&gt;</code> (<code>--json</code>: <code>stale</code>, <code>staleReason</code>) when that commit is not the task's branch head. Staleness changes no status: a stale open finding still blocks.</td>
-<td>as <code>rig finding</code>, <code>rig note</code>, and 1 for <code>sha-unknown</code></td>
-</tr>
-<tr>
-<td><code>rig task show --children</code>, <code>rig task list --parent</code>, <code>--roots</code>, <code>--tree</code></td>
-<td>Show a task with its children; list the children of one task, the tasks with no parent, or all tasks as a forest.</td>
-<td>as <code>rig task</code></td>
-</tr>
-<tr>
-<td><code>rig task drop &lt;task&gt; --reason &lt;text&gt;</code></td>
-<td>Ends a task that will not be merged, by moving it to the workflow's drop state (<code>"drop": true</code>, in <code>basic</code> it is <code>dropped</code>). It is <code>rig task move &lt;task&gt; &lt;drop-state&gt; --reason &lt;text&gt;</code>, with the same gates, hooks and output. With no drop state it is refused.</td>
-<td>as <code>rig task move</code>: 0; 1 refused, nothing written; 2 on any error, and no <code>--reason</code></td>
-</tr>
-<tr>
-<td><code>rig task graph</code></td>
-<td>Prints the tasks' <code>depends</code> links as a graph: indented trees as <code>text</code> (the default), or <code>--format mermaid</code> or <code>dot</code>. It covers tasks not in a final state and what they depend on; <code>--all</code> covers every task. A dependency that matches no task, and a cycle, are listed, and the graph is still printed.</td>
-<td>0; 1 a missing dependency or a cycle; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig task parent &lt;task&gt; &lt;parent\|none&gt;</code></td>
-<td>Sets or clears a task's parent. A missing parent or a cycle is refused.</td>
-<td>0; 1 refused, nothing written; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig task new --from [&lt;kind&gt;:]&lt;key&gt;</code></td>
-<td>Creates a task linked to a tracker issue and copies the issue's fields into it. If the issue is already linked, prints that task, with a note on stderr. <code>--state</code> must be one of the workflow's intake states.</td>
-<td>0; 1 refused (<code>--state</code>); 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig task link &lt;task&gt; [&lt;kind&gt;:]&lt;key&gt;</code>, <code>rig task unlink &lt;task&gt;</code></td>
-<td>Links an existing task to an issue and refreshes it, or removes the link and keeps the fields. A linked task's owned fields cannot be changed by <code>rig task set</code> or <code>rig task edit</code>.</td>
-<td>0; 1 refused (issue already linked; task not linked); 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig task start &lt;task&gt;</code>, <code>rig task finish &lt;task&gt; --sha &lt;sha&gt;</code></td>
-<td><code>start</code> makes a git worktree and branch for a task and ties the worktree to a task file. A store task starts on <code>task/&lt;slug&gt;</code> when it has a <code>&lt;slug&gt;.md</code> task file, and otherwise on the branch it records (for example <code>task/&lt;short&gt;-&lt;slug&gt;</code>); a name the store does not know starts on <code>task/&lt;name&gt;</code>. With no task file and no <code>owns</code> field it is refused.  <code>finish</code> merges exactly the verified commit, given as its full id, into the default branch and removes the worktree.</td>
-<td>0; 1 refused, nothing changed (a merge conflict is aborted); 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig tracker pull</code></td>
-<td>Creates linked tasks from one issue, a search or a label, and with <code>--children</code> the issue's sub-issues.</td>
-<td>0; 1 <code>--state</code> refused; 2 on any error, or if any issue failed</td>
-</tr>
-<tr>
-<td><code>rig tracker push</code></td>
-<td>Creates an issue on the tracker for a task that has none, and with <code>--tree</code> for its unlinked descendants, then links each. The type comes from the workflow's <code>tracker.push</code>. <code>--dry-run</code> prints what would be sent.</td>
-<td>0; 1 refused before anything is created; 2 on any other error, including a create that failed part way</td>
-</tr>
-<tr>
-<td><code>rig tracker refresh</code></td>
-<td>Re-reads linked issues and overwrites the owned fields of their tasks with the tracker's values. <code>--dry-run</code> writes nothing.</td>
-<td>0; 2 on any error, or if any task failed</td>
-</tr>
-<tr>
-<td><code>rig tracker report</code></td>
-<td>Sends a linked task's progress to its issue: a status from the workflow's <code>tracker.report.status</code>, then a comment (<code>pr</code>, <code>state</code> or <code>summary</code>; findings and notes only with <code>--include</code>). With neither <code>--status</code> nor <code>--comment</code> it sends the status and a <code>state</code> comment. Each send is recorded in a <code>tracker-report</code> event (the status as <code>from</code>, <code>to</code> and the requested <code>asked</code>). A repeat that changes nothing is skipped; <code>--dry-run</code> prints what would be sent. With <code>--if-linked</code>, a task with no tracker link, or a repository with no tracker, sends nothing and exits 0 (<code>--json</code> prints <code>{"skipReason": "not linked"}</code> or <code>"no tracker"</code>).</td>
-<td>0; 1 no status mapped for the state, no such transition, or no pull request for <code>--comment pr</code>, with nothing sent; 2 on any other error</td>
-</tr>
-<tr>
-<td><code>rig tracker show</code>, <code>rig tracker status</code></td>
-<td>Prints one issue; or prints the tracker kind and the scope it came from, whether its configuration is trusted, what it supports and whether the login works, and, for Jira, whether the configured project exists. Neither writes.</td>
-<td>0; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig workflow</code></td>
-<td>Shows the workflow in effect, or checks a workflow file. <code>explain</code> says in plain words what it does; <code>try</code> walks every move and reports any that cannot be taken, any state no move reaches or any state with no way out, assuming gates that need the outside world; <code>diff &lt;file&gt;</code> lists the tasks a new file would strand.</td>
-<td>0; <code>validate</code> 1 invalid; <code>try</code> 1 a move cannot be taken, a state is unreached or a dead end; <code>diff</code> 1 some task stranded; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig init --template &lt;name&gt;</code></td>
-<td>Writes a starter workflow file, <code>.rig/workflow.json</code> or <code>--out</code>, from <code>minimal</code>, <code>pr-gated</code> or <code>kit-loop</code>, and checks it. It changes no config and prints how to point rig at the file. See <a href="workflows/">docs/workflows.md</a>.</td>
-<td>0; 1 the file exists and no <code>--force</code>; 2 no or unknown template, or an error</td>
-</tr>
-<tr>
-<td><code>rig next</code>, <code>rig context</code></td>
-<td>List what each open task needs, and print a size-limited brief for one task. They never call the forge.</td>
-<td>0; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig config</code></td>
-<td>Reads and writes settings in <code>~/.rig/config.json</code> (<code>--global</code>, <code>--repo</code>) or <code>&lt;repo&gt;/.rig/config.json</code> (<code>--local</code>). <code>rig config set</code> needs a scope.</td>
-<td>0; <code>get</code> 1 not set; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig events</code></td>
-<td>Prints events across all tasks, and notes that belong to no task: plain <code>rig events</code> prints the last 20, and <code>--cursor &lt;name&gt;</code> keeps a named cursor, from which it prints what is new. <code>--follow</code> keeps printing new ones. See <a href="hooks/">docs/hooks.md</a>.</td>
-<td>0; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig hooks start</code></td>
-<td>Starts a program detached, without the <code>RIG_HOOK_*</code> variables, so long work outlives the hook that starts it. Prints its process id.</td>
-<td>0; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig hooks deliver</code></td>
-<td>Delivers queued hooks' events at least once, one worker per hook. One-shot, it exits 1 when it parked or skipped an event; <code>--json</code> lists them. <code>--follow</code> runs until interrupted. See <a href="hooks/">docs/hooks.md</a>.</td>
-<td>0 none parked or skipped; 1 some parked or skipped; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig hooks status</code>, <code>retry</code>, <code>skip</code></td>
-<td><code>status</code> shows each hook's runner, parked events and pending events; <code>retry</code> releases a hook's parked events; <code>skip</code> drops one for good.</td>
-<td>0; 1 <code>retry</code> or <code>skip</code> refused (unknown or inline hook; for <code>skip</code>, no such parked event or a live runner holds the hook); 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig hooks init &lt;hook&gt;</code></td>
-<td>Saves a <code>from: now</code> hook's place at the current tips, so events written after it are delivered.</td>
-<td>0; 1 the hook has a place, is <code>from: start</code>, or is unknown or inline; 2 on any error</td>
-</tr>
-<tr>
-<td><code>rig login</code>, <code>rig logout</code></td>
-<td><code>login</code> hands over to <code>gh</code> or <code>glab</code> for GitHub and GitLab, and stores a Jira token in the keychain. <code>rig login status</code> shows where you are logged in, never a token.</td>
-<td>0; 1 a login failed; 2 on any error</td>
-</tr>
-</tbody>
-</table>
-<p><code>--format markdown</code> (or <code>--markdown</code>) prints <code>rig task show</code>, <code>rig task list</code>
-and <code>rig context</code> as Markdown, for people and for agents that read prose;
-<code>--format json</code> is the same as <code>--json</code>, and <code>--format text</code> is the default.
-Naming two different formats, or an unknown one, is exit 2.</p>
+<p><code>rig help &lt;command&gt;</code> prints a command's forms and flags, for example
+<code>rig help task</code>. <a href="commands/">docs/commands.md</a> lists every form with its
+flags, what it does and its exit codes.</p>
 <p>An unknown flag always exits 2. <code>--json</code> output and the exit codes are a
 stable contract, described in <a href="design/">docs/design.md</a>. The store and
-the task commands are described in <a href="https://github.com/AindriuB/rig/blob/v1.2.0/docs/phase-2.md">docs/phase-2.md</a>, config
-and login in <a href="https://github.com/AindriuB/rig/blob/v1.2.0/docs/phase-2.5.md">docs/phase-2.5.md</a>, and the workflow file
+the task commands are described in <a href="https://github.com/AindriuB/rig/blob/v1.2.1/docs/phase-2.md">docs/phase-2.md</a>, config
+and login in <a href="https://github.com/AindriuB/rig/blob/v1.2.1/docs/phase-2.5.md">docs/phase-2.5.md</a>, and the workflow file
 format, with a worked example, in <a href="workflows/">docs/workflows.md</a>.</p>
 <p>Tasks live in <code>refs/rig/</code> and <code>.git/rig/</code> of the clone, so they stay on your
 machine: rig does not push or fetch them, and a repository looks the same to
 anyone who does not use rig. With no setup, rig uses a small built-in
 <code>basic</code> workflow (<code>open</code>, <code>active</code>, <code>done</code>).</p>
-<p>The command map groups every command by its first word.</p>
-<p><img alt="Every rig command grouped under its first word, with each subcommand as a node under its noun." src="assets/diagrams/index-1-light.svg#only-light" /><img alt="Every rig command grouped under its first word, with each subcommand as a node under its noun." src="assets/diagrams/index-1-dark.svg#only-dark" /></p>
 <h2 id="claims">Claims<a class="headerlink" href="#claims" title="Permanent link">&para;</a></h2>
 <p>A claim says that one session owns a task's worker. rig takes the holder as
 plain input and reads no agent harness's variables.</p>
@@ -1373,7 +1256,7 @@ comparing version strings.</p>
 for another remote, a force push or tags.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p><code>rig config</code> holds the newer settings (the forge, the tracker, the workflow);
-see <a href="https://github.com/AindriuB/rig/blob/v1.2.0/docs/phase-2.5.md">docs/phase-2.5.md</a>. <code>.claude/rig.json</code> in the
+see <a href="https://github.com/AindriuB/rig/blob/v1.2.1/docs/phase-2.5.md">docs/phase-2.5.md</a>. <code>.claude/rig.json</code> in the
 repository is optional and still read. Every key has a default.</p>
 <table>
 <thead>
@@ -1492,6 +1375,29 @@ are resolved the worktree must still be under the checkout; otherwise <code>rig 
 start</code> stops with an error. Only the global file may point outside the
 checkout, with an absolute path. <code>tracker.url</code> has a trust rule of its own:
 see <a href="workflows/#linking-tasks-to-a-tracker">docs/workflows.md</a>.</p>
+<h3 id="behind-a-proxy">Behind a proxy<a class="headerlink" href="#behind-a-proxy" title="Permanent link">&para;</a></h3>
+<p>rig has no proxy setting of its own. It reads the standard environment
+variables <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code> and <code>NO_PROXY</code>, and passes them on to the
+programs it runs (<code>git</code>, <code>gh</code>, <code>glab</code>, a tracker command and
+<a href="hooks/#the-environment">hooks</a>). For a network where GitHub is reached
+through a proxy but Jira and GitLab are internal:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">HTTPS_PROXY</span><span class="o">=</span>http://proxy.corp.example:8080
+<span class="nb">export</span><span class="w"> </span><span class="nv">HTTP_PROXY</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HTTPS_PROXY</span><span class="s2">"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">NO_PROXY</span><span class="o">=</span>localhost,127.0.0.1,jira.corp.example,gitlab.corp.example
+<span class="nb">export</span><span class="w"> </span><span class="nv">https_proxy</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HTTPS_PROXY</span><span class="s2">"</span><span class="w"> </span><span class="nv">http_proxy</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HTTP_PROXY</span><span class="s2">"</span><span class="w"> </span><span class="nv">no_proxy</span><span class="o">=</span><span class="s2">"</span><span class="nv">$NO_PROXY</span><span class="s2">"</span>
+</code></pre></div>
+<p><code>rig update</code>, <code>gh</code> and <code>git</code> over HTTPS to GitHub then use the proxy; rig's
+Jira calls, <code>glab</code> and <code>git</code> to the internal GitLab connect directly.</p>
+<ul>
+<li>Set both cases: <code>git</code> reads only the lowercase <code>http_proxy</code> for plain HTTP.</li>
+<li>List host names in <code>NO_PROXY</code>. An address range such as <code>10.0.0.0/8</code> does not
+  match a host name that resolves into it.</li>
+<li><code>corp.example</code> covers that domain and its subdomains. Do not write
+  <code>*.corp.example</code>; <code>git</code> does not understand it.</li>
+<li>rig's own calls ignore <code>ALL_PROXY</code>, and hooks do not receive it.</li>
+<li><code>git</code> over SSH ignores these variables. Set <code>ProxyCommand</code> in
+  <code>~/.ssh/config</code> if it needs a proxy.</li>
+</ul>
 <h2 id="pushing-tasks-to-a-tracker">Pushing tasks to a tracker<a class="headerlink" href="#pushing-tasks-to-a-tracker" title="Permanent link">&para;</a></h2>
 <p><code>rig tracker push</code> makes issues from tasks. It sends each task's title, body,
 type, parent and one <code>rig/...</code> marker label. With a Jira tracker that has
@@ -1506,36 +1412,13 @@ rig<span class="w"> </span>tracker<span class="w"> </span>push<span class="w"> <
 tracker owns the title and body: <code>rig task set</code> and <code>rig task edit</code> refuse to
 change them, and <code>rig tracker refresh</code> copies the tracker's values back.
 Details, and what happens when a push stops part way, are in
-<a href="https://github.com/AindriuB/rig/blob/v1.2.0/docs/phase-3.5.md">docs/phase-3.5.md</a>.</p>
-<h2 id="development">Development<a class="headerlink" href="#development" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>go<span class="w"> </span>vet<span class="w"> </span>./...
-</code></pre></div>
-<div class="highlight"><pre><span></span><code>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./...
-</code></pre></div>
-<p>The tests use throwaway git repositories and stub <code>gh</code> and <code>glab</code> programs, so
-they need no network and no login. The code is in three layers: commands in
-<code>cmd/rig</code>, the forge interface in <code>internal/forge</code>, and one adapter per forge
-below it. <a href="design/">docs/design.md</a> has the full design and the phases
-planned next.</p>
-<h2 id="releasing">Releasing<a class="headerlink" href="#releasing" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Set <code>version</code> in <code>cmd/rig/version.go</code>. Which part of the version a change
-   raises is set out in <a href="release/#compatibility">docs/release.md</a>.</li>
-<li>Tag the commit <code>v&lt;version&gt;</code> and push the tag.</li>
-<li>The release workflow builds the binaries and drafts a GitHub release.</li>
-<li>When the tag is pushed, <code>release.yml</code> checks that the tag matches
-   <code>rig version</code> and runs <code>go test</code>. It then builds the binaries, writes the
-   checksums and signs them, and drafts a GitHub release. A failing step stops
-   the flow and no draft is made.</li>
-<li>Publish the draft by hand with <code>gh release edit &lt;tag&gt; --draft=false</code>.</li>
-<li>Publishing triggers <code>site-dispatch.yml</code>, which sends <code>rig-release</code> to
-   rig-site, and rig-site rebuilds. Without the <code>RIG_SITE_DISPATCH_TOKEN</code>
-   secret the dispatch is skipped with a notice and rig-site does not rebuild.</li>
-</ol>
-<p><img alt="A tag push runs release.yml, which stops on any failing step or drafts a release, and publishing the draft sends rig-release to rig-site, which rebuilds unless the secret is absent." src="assets/diagrams/index-2-light.svg#only-light" /><img alt="A tag push runs release.yml, which stops on any failing step or drafts a release, and publishing the draft sends rig-release to rig-site, which rebuilds unless the secret is absent." src="assets/diagrams/index-2-dark.svg#only-dark" /></p>
+<a href="https://github.com/AindriuB/rig/blob/v1.2.1/docs/phase-3.5.md">docs/phase-3.5.md</a>.</p>
+<h2 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/AindriuB/rig/blob/v1.2.1/CONTRIBUTING.md">CONTRIBUTING.md</a> covers building and testing rig, and how
+releases are made.</p>
 <h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
 <p>Copyright 2026 Andrew Bannister. Licensed under the Apache License,
-Version 2.0; see <a href="https://github.com/AindriuB/rig/blob/v1.2.0/LICENSE">LICENSE</a>.</p>
+Version 2.0; see <a href="https://github.com/AindriuB/rig/blob/v1.2.1/LICENSE">LICENSE</a>.</p>
 
 
 

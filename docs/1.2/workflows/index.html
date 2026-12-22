@@ -649,6 +649,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../conventions/" class="md-nav__link">
         
   
@@ -1029,7 +1056,7 @@
 <p>A <strong>workflow</strong> tells rig what states a task moves through, which moves are
 allowed, and what must be true before each move. rig has no lifecycle of its
 own: the rules live in a JSON file you choose. This page is the reference for
-that file. <a href="https://github.com/AindriuB/rig/blob/v1.2.0/docs/phase-2.md">phase-2.md</a> explains why the store and workflows
+that file. <a href="https://github.com/AindriuB/rig/blob/v1.2.1/docs/phase-2.md">phase-2.md</a> explains why the store and workflows
 exist; this page explains how to write one.</p>
 <h2 id="choosing-the-workflow-rig-uses">Choosing the workflow rig uses<a class="headerlink" href="#choosing-the-workflow-rig-uses" title="Permanent link">&para;</a></h2>
 <p>rig loads one workflow per command, from the first of these that is set:</p>
@@ -1446,8 +1473,8 @@ other that you reach through a program of your own (<code>exec</code>). A task c
 as its title and description, and rig owns everything about the work itself:
 state, findings, notes, counters, shas, branch and pull request. Nothing is
 sent back to the tracker in 0.4.0. <code>rig tracker pull</code>, <code>rig task new --from</code>
-and <code>rig task link</code> are the commands that use this; see the README for the
-list.</p>
+and <code>rig task link</code> are the commands that use this; see
+<a href="../commands/#tracker">commands.md</a>.</p>
 <h3 id="the-tracker-key">The <code>tracker</code> key<a class="headerlink" href="#the-tracker-key" title="Permanent link">&para;</a></h3>
 <p>The optional top-level <code>tracker</code> key says how an issue maps to a task. Like the
 rest of the workflow file, it comes from the global file, so a cloned
