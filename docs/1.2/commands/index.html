@@ -1017,7 +1017,7 @@ rig pr wait                               Wait for CI on a pull request or run t
 </tr>
 <tr>
 <td><code>rig pr wait</code></td>
-<td>Blocks until a pull request's checks, or one CI run, finish. A pull request with no checks yet is waited on for up to three minutes for them to appear.</td>
+<td>Blocks until a pull request's checks, or one CI run, finish. A pull request with no checks yet is waited on for up to three minutes for them to appear. On GitHub a pull request is green only after two matching looks ten seconds apart, with no check pending, because more checks can be created as jobs end, so keep <code>CI_WAIT_TIMEOUT</code> (seconds, default 3600) well above 10, for example 30.</td>
 <td>0 green; 1 red; 2 error or timeout</td>
 </tr>
 </tbody>
