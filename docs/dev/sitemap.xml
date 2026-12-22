@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>https://aindriub.github.io/rig-site/docs/dev/dev/</loc>
+         <loc>https://aindriub.github.io/rig-site/docs/dev/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
-         <loc>https://aindriub.github.io/rig-site/docs/dev/dev/commands/</loc>
+         <loc>https://aindriub.github.io/rig-site/docs/dev/commands/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
-         <loc>https://aindriub.github.io/rig-site/docs/dev/dev/conventions/</loc>
+         <loc>https://aindriub.github.io/rig-site/docs/dev/conventions/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
-         <loc>https://aindriub.github.io/rig-site/docs/dev/dev/design/</loc>
+         <loc>https://aindriub.github.io/rig-site/docs/dev/design/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
-         <loc>https://aindriub.github.io/rig-site/docs/dev/dev/hooks/</loc>
+         <loc>https://aindriub.github.io/rig-site/docs/dev/hooks/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
-         <loc>https://aindriub.github.io/rig-site/docs/dev/dev/json-errors/</loc>
+         <loc>https://aindriub.github.io/rig-site/docs/dev/json-errors/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
-         <loc>https://aindriub.github.io/rig-site/docs/dev/dev/release/</loc>
+         <loc>https://aindriub.github.io/rig-site/docs/dev/release/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
-         <loc>https://aindriub.github.io/rig-site/docs/dev/dev/workflows/</loc>
+         <loc>https://aindriub.github.io/rig-site/docs/dev/workflows/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
 </urlset>
