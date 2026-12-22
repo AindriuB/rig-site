@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Source of assets/brand/social.png, the link preview image. Not published.
+     Render the page at 1280x640, scale 1, and save the screenshot there. -->
+<html lang="en" data-md-color-scheme="slate">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+  html { color-scheme: dark; }
+  body {
+    margin: 0; width: 1280px; height: 640px; box-sizing: border-box; padding: 64px 72px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: var(--rig-bg); color: var(--rig-text); font-family: var(--rig-font-sans);
+  }
+  .name { display: flex; align-items: center; gap: 24px; font: 600 40px var(--rig-font-mono); }
+  .name img { height: 34px; }
+  h1 { margin: 0; font-size: 66px; line-height: 1.14; font-weight: 600; letter-spacing: -0.015em; }
+  h1 em { font-style: normal; color: var(--rig-link); }
+  pre {
+    margin: 0; padding: 24px 30px; background: var(--rig-code-bg); border: 1px solid var(--rig-border);
+    font: 400 25px/1.55 var(--rig-font-mono); color: var(--rig-text-muted);
+  }
+  pre b { font-weight: 400; color: var(--rig-text); }
+  pre i { font-style: normal; color: var(--rig-signal-red); }
+  p { margin: 0; font-size: 27px; color: var(--rig-text-muted); }
+</style>
+</head>
+<body>
+<div class="name"><img src="assets/brand/mark.svg" alt="">rig</div>
+<h1>An agent’s “tests pass” <em>expires</em><br>when the code changes.</h1>
+<pre><b>$ rig task move fix-login tested</b>
+<i>rig task move: open → tested refused by its gates</i>
+  evals: tests: newest record is at 05958ee; head is d7d9295</pre>
+<p>Workflow gates and an event log for coding agents. GitHub, GitLab and Jira.</p>
+</body>
+</html>

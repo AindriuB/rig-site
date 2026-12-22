@@ -1,5 +1,28 @@
 {% extends "base.html" %}
 
+{# Every section's first page is a "homepage", which Material titles just "rig". #}
+{% if page and page.title %}
+  {% set rig_title = ("Documentation" if page.title == "Overview" else page.title | striptags) ~ " - " ~ config.site_name %}
+{% else %}
+  {% set rig_title = config.site_name %}
+{% endif %}
+
+{% block htmltitle %}
+  <title>{{ rig_title }}</title>
+{% endblock %}
+
 {% block extrahead %}
   <link rel="icon" type="image/svg+xml" href="{{ 'assets/theme/brand/favicon.svg' | url }}">
+  {% if page and page.canonical_url %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rig">
+  <meta property="og:title" content="{{ rig_title }}">
+  <meta property="og:description" content="{{ config.site_description }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:image" content="https://aindriub.github.io/rig-site/assets/theme/brand/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="An agent's tests pass expires when the code changes.">
+  <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
 {% endblock %}
