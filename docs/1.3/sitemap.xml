@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+         <loc>https://aindriub.github.io/rig-site/docs/1.3/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
+         <loc>https://aindriub.github.io/rig-site/docs/1.3/commands/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
+         <loc>https://aindriub.github.io/rig-site/docs/1.3/conventions/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
+         <loc>https://aindriub.github.io/rig-site/docs/1.3/design/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
+         <loc>https://aindriub.github.io/rig-site/docs/1.3/hooks/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
+         <loc>https://aindriub.github.io/rig-site/docs/1.3/json-errors/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
+         <loc>https://aindriub.github.io/rig-site/docs/1.3/release/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
+         <loc>https://aindriub.github.io/rig-site/docs/1.3/workflows/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+</urlset>
