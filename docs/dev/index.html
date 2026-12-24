@@ -388,6 +388,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#using-rig-with-claude-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using rig with Claude Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#commands" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -810,6 +821,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#using-rig-with-claude-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using rig with Claude Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#commands" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1053,6 +1075,39 @@ a repository cannot turn it on. rig checks at most once every 24 hours, and
 never changes the command's exit code. It does nothing in CI (<code>CI</code> set), when
 stderr is not a terminal, with <code>--json</code>, for <code>rig update</code> and <code>rig version</code>,
 and when the check cannot reach GitHub within 2 seconds.</p>
+<h2 id="using-rig-with-claude-code">Using rig with Claude Code<a class="headerlink" href="#using-rig-with-claude-code" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/AindriuB/rig-crew">rig-crew</a> sets Claude Code up to work
+through rig tasks. It installs agents, skills and rules, and permission
+settings that allow commands such as <code>rig task move</code> and <code>rig push</code> without a
+prompt and deny others, such as <code>rig task new</code>. Installing it needs Go. In your
+project's folder:</p>
+<div class="highlight"><pre><span></span><code>go<span class="w"> </span>install<span class="w"> </span>github.com/AindriuB/rig-crew/cmd/rig-crew@latest
+rig-crew<span class="w"> </span>install<span class="w"> </span>--role<span class="w"> </span>developer<span class="w"> </span>--harness<span class="w"> </span>claude<span class="w"> </span>--workflow<span class="w"> </span>solo<span class="w"> </span>--project<span class="w"> </span>.<span class="w"> </span>--dry-run
+rig-crew<span class="w"> </span>install<span class="w"> </span>--role<span class="w"> </span>developer<span class="w"> </span>--harness<span class="w"> </span>claude<span class="w"> </span>--workflow<span class="w"> </span>solo<span class="w"> </span>--project<span class="w"> </span>.
+</code></pre></div>
+<p>The dry run lists the files and writes nothing. The install sets <code>RIG_WORKFLOW</code>
+for Claude Code only, so set it in your own shell before you create a task.
+<code>owns</code> names the files the task may change. Include the test file, because the
+agent writes a failing test first:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">RIG_WORKFLOW</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.rig/workflows/solo.json"</span>
+rig<span class="w"> </span>task<span class="w"> </span>new<span class="w"> </span>--slug<span class="w"> </span>fix-login<span class="w"> </span>--title<span class="w"> </span><span class="s2">"Fix the login redirect"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--field<span class="w"> </span><span class="nv">owns</span><span class="o">=</span>login.go<span class="w"> </span>--field<span class="w"> </span><span class="nv">owns</span><span class="o">=</span>login_test.go
+</code></pre></div>
+<p>Start Claude Code in the same folder and use the installed skills: <code>/pick</code>
+starts a task in its own worktree, <code>/loop-task</code> implements and reviews it, and
+<code>/ship-pr</code> opens the pull request. Merging is left to you.</p>
+<p><code>rig task log</code> shows what happened to a task, whichever session did it. Here a
+review sent the task back once before it was verified:</p>
+<div class="highlight"><pre><span></span><code>$ rig task log fix-login
+...
+4  2026-12-23T11:37:47Z  developer  transition  {"from":"implementing","to":"changes"}
+5  2026-12-23T11:37:47Z  developer  count  {"counter":"rounds","by":1}
+6  2026-12-23T11:37:47Z  developer  transition  {"from":"changes","to":"implementing"}
+7  2026-12-23T11:37:48Z  developer  finding-status  {"finding":"01MAHB2VVZPC3GFYGW5AF0FR1T","status":"fixed"}
+8  2026-12-23T11:37:48Z  developer  note  {"id":"01MAHB2X499NMMF2DHHWJWFPGK","short":"n-fpgk","kind":"decision","text":"Keep the query string as is"}
+9  2026-12-23T11:37:48Z  developer  transition  {"from":"implementing","to":"reviewed"}
+10  2026-12-23T11:37:49Z  developer  transition  {"from":"reviewed","to":"verified","sha":"abde466b40b074854496cf2659c044a5a4d382e3"}
+</code></pre></div>
 <h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>usage: rig &lt;command&gt;
 
@@ -1256,6 +1311,10 @@ comparing version strings.</p>
 <tr>
 <td><code>situation</code></td>
 <td><code>rig task situation</code></td>
+</tr>
+<tr>
+<td><code>wait-commit</code></td>
+<td><code>rig pr wait --commit</code>, which waits for a commit's CI run to appear and then for it to finish (GitHub needs <code>--workflow</code>, GitLab takes none; <code>--event</code> and <code>--branch</code> narrow it)</td>
 </tr>
 </tbody>
 </table>

@@ -774,6 +774,10 @@ and <code>rig context</code> as Markdown, for people and for agents that read pr
 Naming two different formats, or an unknown one, is exit 2.</p>
 <p>An unknown flag always exits 2. <code>--json</code> output and the exit codes are a
 stable contract, described in <a href="../design/">design.md</a>.</p>
+<p>A damaged task log, one with a corrupt git object included, does not stop other
+commands: it is left out, and a command that reads it prints <code>rig: &lt;ref&gt; cannot
+be read; it is left out</code> on stderr. More than 16 corrupt objects in one read, or
+any other failure to read them, is still an error.</p>
 <h2 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>rig task new                              Create a task from a slug and a title
     --slug &lt;s&gt; --title &lt;text&gt; [--body &lt;text&gt; | --body-file &lt;path&gt;] [--field &lt;name&gt;=&lt;value&gt;]...
@@ -844,8 +848,13 @@ rig task drop &lt;task&gt;                      End a task that will not be merg
 <td>0; 1 refused by a workflow gate, nothing written; 2 on any error</td>
 </tr>
 <tr>
+<td><code>rig task new --slug &lt;s&gt; --title &lt;text&gt;</code></td>
+<td>Creates a task. A slug is 1 to 40 characters of a-z, 0-9 and <code>-</code>, not starting with <code>-</code>. One that already names a task, closed ones included, as its slug, short id, full id or issue key, is refused.</td>
+<td>0; 2 on any error</td>
+</tr>
+<tr>
 <td><code>rig task new --from [&lt;kind&gt;:]&lt;key&gt;</code></td>
-<td>Creates a task linked to a tracker issue and copies the issue's fields into it. If the issue is already linked, prints that task, with a note on stderr. <code>--state</code> must be one of the workflow's intake states.</td>
+<td>Creates a task linked to a tracker issue and copies the issue's fields into it. If the issue is already linked, prints that task, with a note on stderr. <code>--state</code> must be one of the workflow's intake states. A <code>--slug</code> must have the form above and, for an issue not linked yet, must not be taken; a slug rig makes from the issue, here or in <code>tracker pull</code>, gets <code>-2</code>, <code>-3</code>, … when it is taken.</td>
 <td>0; 1 refused (<code>--state</code>); 2 on any error</td>
 </tr>
 <tr>
@@ -865,7 +874,7 @@ rig task drop &lt;task&gt;                      End a task that will not be merg
 </tr>
 <tr>
 <td><code>rig task link &lt;task&gt; [&lt;kind&gt;:]&lt;key&gt;</code>, <code>rig task unlink &lt;task&gt;</code></td>
-<td>Links an existing task to an issue and refreshes it, or removes the link and keeps the fields. A linked task's owned fields cannot be changed by <code>rig task set</code> or <code>rig task edit</code>.</td>
+<td>Links an existing task to an issue and refreshes it, or removes the link and keeps the fields. A linked task's owned fields cannot be changed by <code>rig task set</code> or <code>rig task edit</code>. <code>link</code> names each field the issue's value replaced on stderr, and <code>--json</code> adds <code>replaced</code>, a list of <code>{field, lost}</code> with the old values.</td>
 <td>0; 1 refused (issue already linked; task not linked); 2 on any error</td>
 </tr>
 <tr>
@@ -885,8 +894,13 @@ rig task drop &lt;task&gt;                      End a task that will not be merg
 </tr>
 <tr>
 <td><code>rig task start &lt;task&gt;</code>, <code>rig task finish &lt;task&gt; --sha &lt;sha&gt;</code></td>
-<td><code>start</code> makes a git worktree and branch for a task and ties the worktree to a task file. A store task starts on <code>task/&lt;slug&gt;</code> when it has a <code>&lt;slug&gt;.md</code> task file, and otherwise on the branch it records (for example <code>task/&lt;short&gt;-&lt;slug&gt;</code>); a name the store does not know starts on <code>task/&lt;name&gt;</code>. With no task file and no <code>owns</code> field it is refused.  <code>finish</code> merges exactly the verified commit, given as its full id, into the default branch and removes the worktree.</td>
+<td><code>start</code> makes a git worktree and branch for a task and ties the worktree to a task file. A store task starts on <code>task/&lt;slug&gt;</code> when it has a <code>&lt;slug&gt;.md</code> task file, and otherwise on the branch it records (for example <code>task/&lt;short&gt;-&lt;slug&gt;</code>); a name the store does not know starts on <code>task/&lt;name&gt;</code>. With no task file and no <code>owns</code> field it is refused.  <code>finish</code> merges exactly the verified commit, given as its full id, into the default branch and removes the worktree. In a bare repository with linked worktrees, the worktree that has the default branch checked out serves as the main checkout; with none, both are refused.</td>
 <td>0; 1 refused, nothing changed (a merge conflict is aborted); 2 on any error</td>
+</tr>
+<tr>
+<td><code>rig task move &lt;task&gt; &lt;state&gt;</code></td>
+<td>Moves a task, checking the move's gates. Where the move takes a commit, <code>--sha</code> with a short id is recorded as the full id when git, or else the ids already recorded on the task, give one commit that starts with it; any other text, such as a branch or tag name, is recorded as given, with a warning. When the recorded ids decide and another commit fits too, a warning names the id taken. A <code>--sha</code>, <code>--pr</code> or <code>--reason</code> the move does not take is named on stderr and not recorded.</td>
+<td>0; 1 refused, nothing written; 2 on any error</td>
 </tr>
 <tr>
 <td><code>rig task drop &lt;task&gt; --reason &lt;text&gt;</code></td>
@@ -926,7 +940,7 @@ rig note list [&lt;task&gt;]                    List notes
 <tbody>
 <tr>
 <td><code>rig finding</code>, <code>rig note</code></td>
-<td>Create and read findings and notes.</td>
+<td>Create and read findings and notes. <code>rig note add</code> with an empty task argument (<code>""</code>) is refused; leave it out for a repository note.</td>
 <td>as <code>rig task</code></td>
 </tr>
 <tr>
@@ -970,7 +984,7 @@ rig status                                Show a summary of tasks by state
 <tbody>
 <tr>
 <td><code>rig workflow</code></td>
-<td>Shows the workflow in effect, or checks a workflow file. <code>explain</code> says in plain words what it does; <code>try</code> walks every move and reports any that cannot be taken, any state no move reaches or any state with no way out, assuming gates that need the outside world; <code>diff &lt;file&gt;</code> lists the tasks a new file would strand.</td>
+<td>Shows the workflow in effect, or checks a workflow file. <code>explain</code> says in plain words what it does; <code>try</code> walks every move and reports any that cannot be taken, any state that neither a move nor a new commit reaches (it does not report a state only a new commit reaches) or any state with no way out, assuming gates that need the outside world; <code>diff &lt;file&gt;</code> lists the tasks a new file would strand.</td>
 <td>0; <code>validate</code> 1 invalid; <code>try</code> 1 a move cannot be taken, a state is unreached or a dead end; <code>diff</code> 1 some task stranded; 2 on any error</td>
 </tr>
 <tr>
@@ -1001,7 +1015,8 @@ rig pr checks                             Show a pull request's CI checks
 rig pr open                               Open a pull request
     --head &lt;branch&gt; --title &lt;text&gt; [--base &lt;branch&gt;] [--body &lt;text&gt;] [--draft] [--repo &lt;dir&gt;]
 rig pr wait                               Wait for CI on a pull request or run to finish
-    &lt;pr-number | --run &lt;run-id&gt;&gt; [--repo &lt;dir&gt;]
+    &lt;pr-number | --run &lt;run-id&gt; | --commit &lt;rev&gt;&gt; [--repo &lt;dir&gt;]
+    [--workflow &lt;file or name&gt;] [--event &lt;event&gt;] [--branch &lt;name&gt;]
 </code></pre></div>
 <table>
 <thead>
@@ -1029,7 +1044,7 @@ rig pr wait                               Wait for CI on a pull request or run t
 </tr>
 <tr>
 <td><code>rig pr wait</code></td>
-<td>Blocks until a pull request's checks, or one CI run, finish. A pull request with no checks yet is waited on for up to three minutes for them to appear. On GitHub a pull request is green only after two matching looks ten seconds apart, with no check pending, because more checks can be created as jobs end, so keep <code>CI_WAIT_TIMEOUT</code> (seconds, default 3600) well above 10, for example 30.</td>
+<td>Blocks until a pull request's checks, or one CI run, finish. <code>--commit</code> finds the run by its commit, and waits up to three minutes for a matching one to appear; GitHub needs <code>--workflow</code> (a file name or the workflow's name), GitLab takes none, and <code>--event</code> and <code>--branch</code> narrow the match. A pull request with no checks yet is waited on for up to three minutes for them to appear. On GitHub a pull request is green only after two matching looks ten seconds apart, with no check pending, because more checks can be created as jobs end, so keep <code>CI_WAIT_TIMEOUT</code> (seconds, default 3600) well above 10, for example 30.</td>
 <td>0 green; 1 red; 2 error or timeout</td>
 </tr>
 </tbody>
@@ -1076,7 +1091,7 @@ rig tracker status                        Check the tracker connection and confi
 </tr>
 <tr>
 <td><code>rig tracker report</code></td>
-<td>Sends a linked task's progress to its issue: a status from the workflow's <code>tracker.report.status</code>, then a comment (<code>pr</code>, <code>state</code> or <code>summary</code>; findings and notes only with <code>--include</code>). With neither <code>--status</code> nor <code>--comment</code> it sends the status and a <code>state</code> comment. Each send is recorded in a <code>tracker-report</code> event (the status as <code>from</code>, <code>to</code> and the requested <code>asked</code>). A repeat that changes nothing is skipped; <code>--dry-run</code> prints what would be sent. With <code>--if-linked</code>, a task with no tracker link, or a repository with no tracker, sends nothing and exits 0 (<code>--json</code> prints <code>{"skipReason": "not linked"}</code> or <code>"no tracker"</code>).</td>
+<td>Sends a linked task's progress to its issue: a status from the workflow's <code>tracker.report.status</code>, then a comment (<code>pr</code>, <code>state</code> or <code>summary</code>; findings and notes only with <code>--include</code>). With neither <code>--status</code> nor <code>--comment</code> it sends the status and a <code>state</code> comment. Each send is recorded in a <code>tracker-report</code> event (the status as <code>from</code>, <code>to</code> and the requested <code>asked</code>). A comment the same as the last one of its kind is skipped. For a status the same as the last one reported, rig reads the issue: another status there is overwritten if the task has moved since, and otherwise left alone (<code>--json</code> has <code>trackerStatus</code>; unread, nothing is sent and rig warns). The wanted status found there after a move is recorded as an event with equal <code>from</code> and <code>to</code>, and not sent. <code>--dry-run</code> prints what would be sent and writes nothing. With <code>--if-linked</code>, a task with no tracker link, or a repository with no tracker, sends nothing and exits 0 (<code>--json</code> prints <code>{"skipReason": "not linked"}</code> or <code>"no tracker"</code>).</td>
 <td>0; 1 no status mapped for the state, no such transition, or no pull request for <code>--comment pr</code>, with nothing sent; 2 on any other error</td>
 </tr>
 <tr>

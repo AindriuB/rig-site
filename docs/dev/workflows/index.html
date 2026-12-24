@@ -1085,7 +1085,8 @@ repository, so cloning a repository never makes rig run its programs.</p>
 <code>--tree</code> prints the states as an indented tree from the initial state, with
 each transition's guards in brackets, its counters in parentheses and the
 program that runs in the right-hand column. A <code>↩</code> marks a state already shown
-higher up. <code>--graph</code> prints a box-drawing graph of the same states, with the
+higher up. A state that only a new commit reaches is drawn, with its moves,
+under the <code>on new commit</code> line. <code>--graph</code> prints a box-drawing graph of the same states, with the
 guards under each state and the edges that cross the picture listed at the
 end. The two flags and <code>--json</code> are mutually exclusive: giving more than one is
 exit 2. This is the start of <code>--tree</code> on the <code>kit-loop</code> workflow:</p>
@@ -1252,7 +1253,8 @@ not name a route twice. So <code>{"from": "*", "to": "X"}</code> beside
 rules from the rest, list the other states explicitly instead of using <code>*</code>.</p>
 <p>Validation also requires that every transition names declared states, that no
 transition leaves a final state, and that every state can be reached from
-<code>initial</code>. Each problem is reported with its JSON path, for example
+<code>initial</code>. A state that only a new commit reaches (<code>onNewCommit</code>, from a
+reached sha-bound state) counts as reached. Each problem is reported with its JSON path, for example
 <code>transitions[3].gates[0].shaIsHead</code>.</p>
 <h3 id="gates">Gates<a class="headerlink" href="#gates" title="Permanent link">&para;</a></h3>
 <p>A gate is an object with one key, the gate's name.</p>
@@ -1329,6 +1331,39 @@ is used:</p>
 enum. They cannot carry <code>owns</code>. A finding's severity must be one of
 <code>findings.severities</code>; <code>NOTE</code> or any severity no <code>noOpenFindings</code> gate names
 never blocks anything.</p>
+<p><strong>Writing a value.</strong> <code>--field &lt;name&gt;=&lt;value&gt;</code> on <code>rig task new</code>, <code>task set</code> and
+<code>finding add</code> reads a <code>list</code>, <code>paths</code> or <code>tasks</code> value like this:</p>
+<ul>
+<li><strong>One item.</strong> A plain <code>list</code> or <code>paths</code> value is one item, commas included:
+  <code>--field 'acceptance=Returns 200, not 500'</code>. A <code>tasks</code> value is split at
+  commas, and empty items are dropped.</li>
+<li><strong>Several items.</strong> Repeat <code>--field</code>, or give a JSON array of strings:
+  <code>--field 'tags=["a","b"]'</code>.</li>
+<li><strong>No items.</strong> An empty value, as in <code>--field tags=</code>, is an empty list.</li>
+<li><strong>White space</strong> at the ends of a plain value is cut, and of each part of a
+  split <code>tasks</code> value. Items of a JSON array are kept as written; a blank one in
+  <code>paths</code> or <code>tasks</code> is refused (exit 2).</li>
+<li><strong>An item that starts with <code>[</code>.</strong> A value that starts with <code>[</code> is read as a
+  JSON array, and is refused (exit 2) if it is not one. Put such an item inside
+  an array: <code>--field 'tags=["[draft] title"]'</code>.</li>
+</ul>
+<p><code>rig task edit</code> uses the same form for the text of a section: a <code>list</code> or
+<code>paths</code> section typed over several lines is one item, line breaks included. It
+shows a <code>list</code> or <code>paths</code> value of several items as a JSON array, and leaves a
+section you did not change alone.</p>
+<p>A plain <code>paths</code> value can look like several items. rig stores it as given, with
+the same exit code, and warns on stderr, also with <code>--json</code>:</p>
+<ul>
+<li><code>rig task new</code>, <code>task set</code> and <code>finding add</code>, for a value that holds a comma
+  and matches no tracked file:
+  <code>rig task set: warning: field owns: "a.go,b.go" is one item, commas included; for several, repeat --field or pass a JSON array</code></li>
+<li><code>rig task edit</code>, for a changed section: the same with
+  <code>for several, write a JSON array</code> at the end, and, for one typed over several
+  lines, <code>line breaks included</code> in place of <code>commas included</code>, whatever files it
+  matches.</li>
+</ul>
+<p>There is no warning for a JSON array, or for a one-line value with a comma that
+matches a tracked file. <code>{a,b}</code> is not expanded, so <code>src/{a,b}.go</code> is one glob.</p>
 <h3 id="evals">Evals<a class="headerlink" href="#evals" title="Permanent link">&para;</a></h3>
 <p>The top-level <code>evals</code> key declares the stages an evaluator can record with
 <code>rig eval add</code>, and who may record them. The <code>evals</code> gate then asks for a
@@ -1431,7 +1466,7 @@ same way at the cap; so is <code>rig task count</code>. A <code>counterBelow</co
 and a workflow may use both. <code>rig workflow show</code>, <code>explain</code> and <code>try</code> report
 the budgets, and <code>rig task situation</code> shows what is spent and left.</p>
 <h3 id="hooks">Hooks<a class="headerlink" href="#hooks" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"on"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enter:stopped"</span><span class="p">,</span><span class="w"> </span><span class="nt">"run"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"notify-user"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{short}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{reason}"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"on"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enter:stopped"</span><span class="p">,</span><span class="w"> </span><span class="nt">"run"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"notify-user"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{short}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{reason}"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>A hook is a program rig runs after it has written an event. <code>on</code> is a selector
 or a list of them: <code>transition</code>, <code>enter:&lt;state&gt;</code>, <code>leave:&lt;state&gt;</code>, <code>final</code>,
@@ -1509,7 +1544,9 @@ repository cannot change it.</p>
   are <code>title</code>, <code>description</code>, <code>acceptance</code>, <code>priority</code>, <code>assignee</code>, <code>labels</code>
   and <code>type</code>. The mapped fields are the <strong>owned fields</strong>: the tracker supplies
   them, and <code>rig task set</code> and <code>rig task edit</code> refuse to change them on a
-  linked task (exit 1). A key of <code>map</code> is a field the workflow declares, or
+  linked task (exit 1). A link that <code>rig tracker push</code> makes owns less: a
+  mapped field the task had a value for and push did not send is not owned, so
+  <code>rig task set</code> can change it. A key of <code>map</code> is a field the workflow declares, or
   <code>title</code>, or <code>body</code>. An owned field is not <code>owns: true</code>. <code>labels</code> and
   <code>acceptance</code> need a <code>list</code> field; every other attribute needs a <code>string</code> or
   <code>text</code> field. Each attribute is mapped from at most one field. With no <code>map</code>,
@@ -1529,8 +1566,9 @@ repository cannot change it.</p>
     chooses its type. A task that has a <code>type</code> field, or a linked issue with a
     type, uses that instead, and its children continue from it. A task deeper
     than the list is refused (exit 1).</li>
-<li><code>types</code> lists the names a task's own <code>type</code> field may choose; any other is
-    refused.</li>
+<li><code>types</code> lists the names a task's own <code>type</code> field may choose. A name in
+    <code>levels</code> is accepted too, because push itself writes those to tasks.
+    Letter case is ignored, and any other name is refused.</li>
 <li>rig hardcodes no type names: it neither knows <code>Epic</code>, <code>Story</code> nor <code>Task</code>.
     The names are whatever your tracker calls them, and rig checks them
     against the tracker's list before it creates anything. A tracker that lists
@@ -1679,7 +1717,10 @@ Init changes no config. It prints the next steps: point rig at the file by
 adding <code>"repos": {"&lt;repoKey&gt;": {"workflow": "&lt;path&gt;"}}</code> to <code>~/.rig/config.json</code>
 by hand (or, with no origin, the top-level <code>"workflow": "&lt;path&gt;"</code>, which applies
 to every repository), then run <code>rig workflow show</code> and <code>rig task new --slug &lt;s&gt;
---title &lt;t&gt;</code>. With <code>--json</code> it prints <code>{"template", "path", "next"}</code>.</p>
+--title &lt;t&gt;</code>. When <code>"repos"</code> already has a section for the repository, under
+origin's name or one that differs only in case, the first step is instead <code>set
+"workflow": "&lt;path&gt;" by hand in the section "&lt;name&gt;" that "repos" in
+~/.rig/config.json already has</code>. With <code>--json</code> it prints <code>{"template", "path", "next"}</code>.</p>
 <h2 id="checking-a-workflow">Checking a workflow<a class="headerlink" href="#checking-a-workflow" title="Permanent link">&para;</a></h2>
 <p>Three read-only commands take an optional file, or default to the workflow in
 effect, and each takes <code>--json</code> and <code>--repo &lt;dir&gt;</code>:</p>
@@ -1699,7 +1740,7 @@ effect, and each takes <code>--json</code> and <code>--repo &lt;dir&gt;</code>:<
 </tr>
 <tr>
 <td><code>rig workflow try [&lt;file&gt;]</code></td>
-<td>Each move as <code>ok</code>, or <code>unreachable</code> with why, each state no move reaches, and each non-final state with no way out.</td>
+<td>Each move as <code>ok</code>, or <code>unreachable</code> with why, each state that neither a move nor a new commit reaches (one only a new commit reaches counts as reached), and each non-final state with no way out.</td>
 <td>0 every move can be taken, every state is reached and none is a dead end; 1 otherwise; 2 error</td>
 </tr>
 <tr>
@@ -1754,7 +1795,8 @@ uses it keeps its own copy.</p>
 <span class="w">      </span><span class="nt">"gates"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"shaIs"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verified"</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">},</span>
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ci_green"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ready"</span><span class="w"> </span><span class="p">},</span>
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ready"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"merged"</span><span class="p">,</span><span class="w"> </span><span class="nt">"takes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sha"</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"verified"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pr_open"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ci_green"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ready"</span><span class="p">],</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"implementing"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"verified"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pr_open"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ci_green"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ready"</span><span class="p">],</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"implementing"</span><span class="p">,</span><span class="w"> </span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rounds"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"gates"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"counterBelow"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"counter"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rounds"</span><span class="p">,</span><span class="w"> </span><span class="nt">"max"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">},</span>
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stopped"</span><span class="p">,</span><span class="w"> </span><span class="nt">"takes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reason"</span><span class="w"> </span><span class="p">},</span>
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stopped"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$previous"</span><span class="w"> </span><span class="p">}</span>
 <span class="w">  </span><span class="p">],</span>
@@ -1769,11 +1811,11 @@ uses it keeps its own copy.</p>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"counters"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rounds"</span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"hooks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"on"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enter:stopped"</span><span class="p">,</span><span class="w"> </span><span class="nt">"run"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"notify-user"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{short}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{reason}"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"on"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enter:stopped"</span><span class="p">,</span><span class="w"> </span><span class="nt">"run"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"notify-user"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{short}"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{reason}"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><img alt="States of the review-loop workflow from planned to merged, with the gates on each move, the round counter on reviewed to implementing, a stop route from every non-final state, and stopped returning to the state it left." src="../assets/diagrams/workflows-4-light.svg#only-light" /><img alt="States of the review-loop workflow from planned to merged, with the gates on each move, the round counter on reviewed to implementing, a stop route from every non-final state, and stopped returning to the state it left." src="../assets/diagrams/workflows-4-dark.svg#only-dark" /></p>
+<p><img alt="States of the review-loop workflow from planned to merged, with the gates on each move, the round counter on each move back to implementing, a stop route from every non-final state, and stopped returning to the state it left." src="../assets/diagrams/workflows-4-light.svg#only-light" /><img alt="States of the review-loop workflow from planned to merged, with the gates on each move, the round counter on each move back to implementing, a stop route from every non-final state, and stopped returning to the state it left." src="../assets/diagrams/workflows-4-dark.svg#only-dark" /></p>
 <p>Reading it through:</p>
 <ul>
 <li><strong>Starting.</strong> A task begins in <code>planned</code>. It cannot move to <code>implementing</code>
@@ -1785,11 +1827,10 @@ uses it keeps its own copy.</p>
   <code>ready</code> are sha-bound, so a new commit on the branch drops the task back to
   <code>implementing</code> with no one having to notice. <code>rig task is &lt;t&gt; verified</code>
   answers "was this verified at the current head?" with one exit code.</li>
-<li><strong>Rounds.</strong> <code>reviewed -&gt; implementing</code> is the only way back from <code>reviewed</code>.
-  It counts a round and is refused once <code>rounds</code> reaches 4. The from-list of
-  the plain <code>-&gt; implementing</code> transition therefore leaves <code>reviewed</code> out: if it
-  were there, the same route would exist twice, and validation would refuse the
-  file, and the round cap could be skipped.</li>
+<li><strong>Rounds.</strong> A move back to <code>implementing</code>, from <code>reviewed</code>, <code>verified</code>,
+  <code>pr_open</code>, <code>ci_green</code> or <code>ready</code>, counts a round and is refused once <code>rounds</code>
+  reaches 4. A new commit also returns a verified task to <code>implementing</code>, with
+  no move, so it is not counted.</li>
 <li><strong>Pull request.</strong> <code>verified -&gt; pr_open</code> records the pull request number and
   carries <code>verified</code>'s sha. <code>pr_open -&gt; ci_green</code> needs the sha it is given to
   be the one recorded at <code>verified</code>.</li>

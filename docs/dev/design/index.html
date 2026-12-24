@@ -841,7 +841,7 @@ has to recognise one in arbitrary shell.</p>
 <ul>
 <li><strong>Go, standard library where possible.</strong> One static binary, no runtime.</li>
 <li><strong>Forge adapters only.</strong> <code>gh</code> now, <code>glab</code> next. Git is called directly; there
-  is no git abstraction to swap.</li>
+  is no git abstraction to swap. rig needs Git 2.31 or later.</li>
 <li><strong>The forge is auto-detected</strong> from the <code>origin</code> remote's host. The layered
   config (<code>rig config</code>) overrides it, by the scope order <code>rig config get</code>
   reports (local, repo section, <code>.claude/rig.json</code>, global), then origin
@@ -984,8 +984,8 @@ anything in the tables below raises the major version.</p>
 <td>0; 2 on any error</td>
 </tr>
 <tr>
-<td><code>rig pr wait &lt;pr-number \| --run &lt;run-id&gt;&gt; [--repo &lt;dir&gt;]</code></td>
-<td>0 green; 1 red; 2 error or timeout</td>
+<td><code>rig pr wait &lt;pr-number \| --run &lt;run-id&gt; \| --commit &lt;rev&gt; [--workflow &lt;file or name&gt;] [--event &lt;event&gt;] [--branch &lt;name&gt;]&gt; [--repo &lt;dir&gt;]</code></td>
+<td>0 green; 1 red; 2 error or timeout, including no matching run for <code>--commit</code></td>
 </tr>
 <tr>
 <td><code>rig status [--json]</code></td>
@@ -993,11 +993,11 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig task new --slug &lt;s&gt; --title &lt;text&gt; [--body &lt;text&gt; \| --body-file &lt;path&gt;] [--field &lt;name&gt;=&lt;value&gt;]… [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0; 2 on any error</td>
+<td>0; 2 on any error, including a <code>--slug</code> that is not allowed or already names a task (see Slugs below). A plain <code>paths</code> value that reads like several items is stored as one, with a warning on stderr and the same exit code (see <a href="../workflows/#fields-severities-and-counters">workflows.md</a>)</td>
 </tr>
 <tr>
 <td><code>rig task new --from [&lt;kind&gt;:]&lt;key&gt; [--state &lt;s&gt;] [--slug &lt;s&gt;] [--field &lt;name&gt;=&lt;value&gt;]… [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0, also when the issue is already linked (the existing task is printed and a line goes to stderr); 1 <code>--state</code> is not an intake state, nothing written; 2 on any other error, including no usable tracker and a <code>--field</code> the tracker owns</td>
+<td>0, also when the issue is already linked (the existing task is printed and a line goes to stderr); 1 <code>--state</code> is not an intake state, nothing written; 2 on any other error, including no usable tracker, a <code>--field</code> the tracker owns and a <code>--slug</code> that is not allowed or, for an issue not yet linked, already names a task. A plain <code>paths</code> value that reads like several items is stored as one, with a warning on stderr and the same exit code (see <a href="../workflows/#fields-severities-and-counters">workflows.md</a>)</td>
 </tr>
 <tr>
 <td><code>rig task show &lt;task&gt; [--findings] [--notes] [--history] [--children] [--format &lt;text\|json\|markdown&gt; \| --json \| --markdown] [--repo &lt;dir&gt;]</code></td>
@@ -1005,7 +1005,7 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig task edit &lt;task&gt; [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0 saved, or nothing changed; 1 a field changed underneath the edit, or the edit changes a field the linked tracker owns, nothing written; 2 on any error, including no terminal and no <code>$VISUAL</code>/<code>$EDITOR</code>, or a file that does not parse</td>
+<td>0 saved, or nothing changed; 1 a field changed underneath the edit, or the edit changes a field the linked tracker owns, nothing written; 2 on any error, including no terminal and no <code>$VISUAL</code>/<code>$EDITOR</code>, or a file that does not parse. A changed <code>paths</code> section that reads like several items, on one line or several, is stored as one, with a warning on stderr and the same exit code</td>
 </tr>
 <tr>
 <td><code>rig task list [--state &lt;s&gt;]… [--all] [--parent &lt;task&gt; \| --roots \| --tree] [--format &lt;text\|json\|markdown&gt; \| --json \| --markdown] [--repo &lt;dir&gt;]</code></td>
@@ -1017,7 +1017,7 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig task link &lt;task&gt; [&lt;kind&gt;:]&lt;key&gt; [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0; 1 the issue is already linked to another task, nothing written; 2 on any error. If the link is written and the refresh after it fails, exit 2 and the link stays</td>
+<td>0; 1 the issue is already linked to another task, nothing written; 2 on any error. If the link is written and the refresh after it fails, exit 2 and the link stays. Each field the issue's value replaced is named on stderr</td>
 </tr>
 <tr>
 <td><code>rig task unlink &lt;task&gt; [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1025,7 +1025,7 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig task start &lt;task&gt; [--task-file &lt;path&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0 made; 1 refused (no task file and no <code>owns</code> field, or the path or branch is taken), nothing created; 2 usage or any other error, and what was half made is removed again</td>
+<td>0 made; 1 refused (no task file and no <code>owns</code> field, the path or branch is taken, or a bare layout with no worktree on the default branch), nothing created; 2 usage or any other error, and what was half made is removed again</td>
 </tr>
 <tr>
 <td><code>rig task finish &lt;task&gt; --sha &lt;sha&gt; [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1033,11 +1033,11 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig task move &lt;task&gt; &lt;state&gt; [--sha &lt;sha&gt;] [--pr &lt;n&gt;] [--reason &lt;text&gt;] [--claim &lt;id&gt; [--release-on-refusal]] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0 moved; 1 refused by a gate or the workflow, nothing written (with <code>--release-on-refusal</code> the claim is released); 2 on any error</td>
+<td>0 moved, with a warning on stderr for anything not recorded as meant (see <code>--sha</code> below); 1 refused by a gate or the workflow, nothing written (with <code>--release-on-refusal</code> the claim is released); 2 on any error</td>
 </tr>
 <tr>
 <td><code>rig task set &lt;task&gt; --field &lt;name&gt;=&lt;value&gt;… [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0; 1 a field changed underneath, or the field is owned by the tracker the task is linked to, nothing written; 2 on any error</td>
+<td>0; 1 a field changed underneath, or the field is owned by the tracker the task is linked to, nothing written; 2 on any error. A plain <code>paths</code> value that reads like several items is stored as one, with a warning on stderr and the same exit code (see <a href="../workflows/#fields-severities-and-counters">workflows.md</a>)</td>
 </tr>
 <tr>
 <td><code>rig task count &lt;task&gt; &lt;counter&gt; [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1093,7 +1093,7 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig finding add &lt;task&gt; --severity &lt;sev&gt; --summary &lt;text&gt; [--path &lt;p[:line]&gt;] [--key &lt;k&gt;] [--field &lt;name&gt;=&lt;value&gt;]… [--sha &lt;sha&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0, also for a duplicate; 1 <code>sha-unknown</code>, nothing written; 2 on any other error, including a malformed <code>--sha</code></td>
+<td>0, also for a duplicate; 1 <code>sha-unknown</code>, nothing written; 2 on any other error, including a malformed <code>--sha</code>. A plain <code>paths</code> value that reads like several items is stored as one, with a warning on stderr and the same exit code (see <a href="../workflows/#fields-severities-and-counters">workflows.md</a>)</td>
 </tr>
 <tr>
 <td><code>rig finding list &lt;task&gt; [--status &lt;s&gt;]… [--blocking] [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1105,7 +1105,7 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig note add [&lt;task&gt;] --kind &lt;k&gt; --text &lt;text&gt; [--sha &lt;sha&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0; 1 <code>sha-unknown</code>, nothing written; 2 on any other error, including a malformed <code>--sha</code> and <code>--sha</code> with no task</td>
+<td>0; 1 <code>sha-unknown</code>, nothing written; 2 on any other error, including an empty <code>&lt;task&gt;</code>, a malformed <code>--sha</code> and <code>--sha</code> with no task</td>
 </tr>
 <tr>
 <td><code>rig note list [&lt;task&gt;] [--kind &lt;k&gt;] [--limit &lt;n&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1125,7 +1125,7 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig workflow try [&lt;file&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0 every move can be taken, every state is reached and none is a dead end; 1 a move is unreachable, a state has no move reaching it or a non-final state has no way out; 2 on any error. Gates that need the outside world are assumed to pass and reported as <code>assumed</code></td>
+<td>0 every move can be taken, every state is reached (a state only a new commit reaches counts as reached) and none is a dead end; 1 a move is unreachable, a state has no move or new commit reaching it or a non-final state has no way out; 2 on any error. Gates that need the outside world are assumed to pass and reported as <code>assumed</code></td>
 </tr>
 <tr>
 <td><code>rig workflow diff &lt;file&gt; [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1165,11 +1165,11 @@ anything in the tables below raises the major version.</p>
 </tr>
 <tr>
 <td><code>rig tracker report &lt;task&gt; [--status] [--comment pr\|state\|summary] [--include findings\|notes]… [--dry-run] [--actor &lt;name&gt;] [--once &lt;k&gt;] [--if-linked] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0, also when an earlier report already sent the same (skipped), and with <code>--if-linked</code> when the task has no tracker link or the repository has no tracker (nothing sent, nothing written); 1 the task's state has no <code>tracker.report.status</code> entry, the tracker has no transition to that status, or <code>--comment pr</code> and the task has no pull request, with nothing sent; 2 on any other error, including no tracker, an unlinked task, and a comment that failed after the status was sent (the status is recorded)</td>
+<td>0, also when nothing is sent because an earlier report already sent the same or the status is left as the tracker shows it (skipped), and with <code>--if-linked</code> when the task has no tracker link or the repository has no tracker (nothing sent, nothing written); 1 the task's state has no <code>tracker.report.status</code> entry, the tracker has no transition to that status, or <code>--comment pr</code> and the task has no pull request, with nothing sent; 2 on any other error, including no tracker, an unlinked task, a comment that failed after the status was sent (the status is recorded), and a status check that could not be recorded</td>
 </tr>
 <tr>
 <td><code>rig tracker push &lt;task&gt; [--tree] [--dry-run] [--actor &lt;name&gt;] [--json] [--repo &lt;dir&gt;]</code></td>
-<td>0 pushed, or nothing to push (every selected task already linked, and no linked child still waits to be attached to its parent); 1 refused before anything is created: a type outside <code>tracker.push.types</code>, a depth beyond <code>tracker.push.levels</code>, a type the tracker lacks or places not below its parent's, an unlinked parent not in the run, a tracker that cannot create; 2 on any other error, including a create that failed part way (what was made stays linked) and a linked child whose parent attach is still incomplete or cannot be confirmed</td>
+<td>0 pushed, or nothing to push (every selected task already linked, and no linked child still waits to be attached to its parent); 1 refused before anything is created: a task's own type outside <code>tracker.push.types</code> and <code>tracker.push.levels</code>, a depth beyond <code>tracker.push.levels</code>, a type the tracker lacks or places not below its parent's, an unlinked parent not in the run, a tracker that cannot create; 2 on any other error, including a create that failed part way (what was made stays linked) and a linked child whose parent attach is still incomplete or cannot be confirmed</td>
 </tr>
 <tr>
 <td><code>rig tracker show &lt;key&gt; [--json] [--repo &lt;dir&gt;]</code></td>
@@ -1238,7 +1238,8 @@ does not compare versions: <code>error-codes</code> (the failure document above)
 <code>evals</code> (the workflow <code>evals</code> key and gate, <code>rig eval</code>), <code>head-awareness</code>
 (<code>--sha</code> on findings, notes and evals, and stale marks), <code>claims</code> (<code>rig task
 claim</code>, the <code>claim</code> gate, <code>--claim</code> fencing), <code>budgets</code> (the <code>budgets</code> key,
-<code>rig task spend</code>) and <code>situation</code> (<code>rig task situation</code>).</p>
+<code>rig task spend</code>), <code>situation</code> (<code>rig task situation</code>) and <code>wait-commit</code>
+(<code>rig pr wait --commit</code>).</p>
 <p><strong>Claims.</strong> A claim names one holder, <code>&lt;machine&gt;/&lt;pid&gt;/&lt;start&gt;/&lt;session&gt;</code>, of
 a task's worker. Liveness is judged from that token, not from time: a claim
 never expires with age. The write and the judgement happen in one store
@@ -1285,6 +1286,42 @@ stamped on the events; an empty or control-character value, or the two flags
 with different values, is exit 2 with nothing written, and every other command
 rejects them as unknown options (exit 2); <code>RIG_JIRA_TOKEN</code> overrides a stored Jira token at use
 time.</p>
+<p><strong>Slugs.</strong> <code>rig task new --slug</code> takes 1 to 40 characters of a-z, 0-9 and <code>-</code>,
+not starting with <code>-</code>. A name is taken when it already names a task, closed ones
+included: as its slug, short id, full id (in any case) or issue key (in any
+case). A taken <code>--slug</code> is refused (exit 2). A slug rig makes from an issue
+(<code>task new --from</code> without <code>--slug</code>, and <code>tracker pull</code>) gets the first free one
+of <code>-2</code>, <code>-3</code>, … instead, cut so that the whole stays within 40 characters.</p>
+<p><strong><code>--sha</code> and unused flags on <code>task move</code>.</strong> A move that takes a commit
+records the full id when <code>--sha</code> abbreviates one (4 or more hex digits, in any
+case), and its gates check that id. git resolves the text as typed. When git
+finds no commit, or finds several, the one full id already recorded on the task
+that starts with it is used. Any other text, such as the name of a branch or a
+tag, is recorded as given, with <code>rig task move: warning: --sha "&lt;text&gt;" is not a
+full commit id; recorded as given</code>. When the recorded ids decide and another
+commit of the repository fits too, the warning is <code>--sha "&lt;text&gt;" fits more than
+one commit; recorded as &lt;full id&gt;, the one already recorded on the task</code> (if rig
+cannot check for other commits, it says <code>may fit</code>). The <code>shaIs</code> gate also
+accepts the full id of a commit that an older rig recorded short or in upper
+case. A <code>--sha</code>, <code>--pr</code> or <code>--reason</code> that the move does not take is not
+recorded: the move goes ahead and stderr says, for example, <code>rig task move:
+warning: --pr is not recorded: the move from &lt;from&gt; to &lt;to&gt; does not take it</code>.
+<code>rig note add</code> with an empty task argument, <code>""</code>, is exit 2 with <code>the task
+argument is empty; leave it out for a repository note</code>; with no task argument it
+writes a repository note.</p>
+<p><strong>Damaged logs.</strong> A task or note ref with no <code>log.jsonl</code> or with a corrupt git
+object, or a task log whose <code>created</code> event rig cannot read, is left out of every
+read and never written to.
+A command that reads it prints one stderr line, <code>rig: &lt;ref&gt; cannot be read; it is
+left out</code>; <code>--json</code> output is unchanged. <code>rig task show</code> with the full id of a
+damaged log exits 2 and says that it cannot be read. <code>rig task new --from</code>, <code>rig
+tracker pull</code> and <code>rig task link</code> refuse (exit 2, nothing written) an issue that
+a damaged log may link: <code>&lt;ref&gt; cannot be read and holds a link to &lt;key&gt;; not
+linking it again</code>. Nothing in a log with a corrupt object can be read, so it
+refuses no link and <code>rig task new --once</code> does not see it. Adding a repository
+note to a corrupt notes log fails with git's error, which names the object. More
+than 16 corrupt objects in one read, or any other failure to read them, is still
+an error.</p>
 <p><strong>Hooks and the event feed (0.7.0).</strong> A hook is given
 <code>{"format":1,"event","task","effective"}</code> on standard input, and <code>rig events
 --json</code> prints the same object per line without <code>effective</code>. <code>format</code> is the
@@ -1300,7 +1337,8 @@ plus <code>RIG_ACTOR=hook:&lt;name&gt;</code> and <code>RIG_HOOK_*</code>. The f
 <li><code>rig pr wait</code>, green: exactly one line, <code>CI green: PR #&lt;n&gt;</code> or
   <code>CI green: run &lt;id&gt;</code>. Red: <code>CI red: …</code> first, then the failed names, then
   at most 40 log lines after <code>--- log tail ---</code>. Errors go to stderr with the
-  prefix <code>ci-wait:</code>.</li>
+  prefix <code>ci-wait:</code>. With <code>--commit</code> the output is that of <code>--run &lt;id&gt;</code> once
+  the run is found.</li>
 <li><code>rig pr list</code>, and the pull request lines of <code>rig status</code>:
   <code>#&lt;n&gt;  &lt;ci&gt;  &lt;head&gt;  &lt;title, at most 50 characters&gt;</code>, then <code>conflict</code>
   and <code>draft</code> when they apply.</li>
@@ -1328,7 +1366,18 @@ OWNS:     enforced from &lt;task file path&gt;
   on stderr. At a detached HEAD with no default or current branch the task
   starts from <code>HEAD</code>: BASE reads <code>HEAD @ &lt;short sha&gt; (HEAD)</code>, with no
   local or origin comparison. The worktree is
-  <code>&lt;worktrees.root&gt;/&lt;repository directory name&gt;/&lt;slug&gt;</code>.
+  <code>&lt;worktrees.root&gt;/&lt;repository directory name&gt;/&lt;slug&gt;</code>.</p>
+<p>In a bare repository with linked worktrees, the main worktree takes the main
+  checkout's part: it is the worktree that has the default branch checked out
+  (<code>origin</code>'s, else <code>main</code>, <code>master</code>, <code>trunk</code> or <code>develop</code>, else the branch the
+  bare repository's <code>HEAD</code> names). <code>rig task start</code> reads its config and puts the
+  new worktree under its <code>worktrees.root</code>; <code>rig task finish</code> merges there. With
+  no such worktree both exit 1 and change nothing: <code>no worktree has &lt;branch&gt;
+  checked out: nothing changed. Add one (git worktree add &lt;dir&gt; &lt;branch&gt;), then
+  run again.</code> Task files, for <code>rig task start</code>, <code>rig push</code> and a relative <code>spec</code>
+  field, are looked for in the main worktree, then in the folder git lists for
+  the bare repository, then in the repository around that folder; the first that
+  has the file wins.
 - <code>rig task finish</code>, on success: <code>MERGED: &lt;branch&gt; @ &lt;short sha&gt; -&gt; &lt;base&gt;</code>,
   then <code>REMOVED: &lt;worktree&gt;</code>, or <code>KEPT:   &lt;worktree&gt; (&lt;reason&gt;)</code> when the
   worktree could not be removed or the branch moved during the merge (its
@@ -1339,7 +1388,8 @@ where git never commits it. A caller that guards file ownership (the kit's
 owns-guard) reads it to find the task file. Its contract: one line, the path of
 the task file with forward slashes even on Windows, ending in a single LF, with
 no byte order mark. The path is absolute: rig finds the file in
-<code>docs/plan/tasks</code> of the main checkout or its enclosing workspace repository,
+<code>docs/plan/tasks</code> of the main checkout or its enclosing workspace repository
+(for a bare layout, see <code>rig task start</code> above),
 or resolves <code>--task-file</code> against the working directory. If the file cannot be written,
 <code>rig task start</code> removes what it made and exits 2, so a worktree is never left
 without its marker.</p>
@@ -1513,14 +1563,20 @@ there is none) and <code>external</code> (absent when the task is not linked):</
 <li><code>rig tracker pull --json</code> is <code>{items, skipped}</code>; an item is <code>{task, key,
   existing, parent, warnings}</code>, where <code>task</code> is a task as above and <code>parent</code>
   is the short id of its parent task, or <code>""</code>.</li>
+<li><code>rig task link --json</code> is the task with <code>replaced</code>, a list of <code>{field, lost}</code>
+  holding each value the issue's replaced, <code>[]</code> when there was none. With or
+  without <code>--json</code>, stderr has one line for each:
+  <code>rig task link: replaced &lt;field&gt; with the issue's; the task's log keeps the
+  old value</code>.</li>
 <li><code>rig tracker refresh --json</code> is <code>{tasks}</code>; an entry is <code>{task, key, status,
   changed, replaced, error?, warnings?}</code>. <code>status</code> is <code>unchanged</code>, <code>updated</code>,
   <code>gone</code> or <code>error</code>; <code>changed</code> lists the fields that changed; <code>replaced</code> is a
   list of <code>{field, lost}</code> for each local edit the refresh overwrote.</li>
 <li><code>rig tracker report --json</code> is <code>{task, key, status, comment, skipped?,
-  dryRun?, warnings?}</code>; <code>status</code> is <code>{from, to}</code> and <code>comment</code> is <code>{kind, id}</code>,
-  each <code>null</code> when that part was not sent. With <code>--dry-run</code> nothing is sent:
-  <code>status</code> has only <code>to</code>, and <code>comment</code> has no id but a <code>body</code>.</li>
+  dryRun?, warnings?, trackerStatus?}</code>; <code>status</code> is <code>{from, to}</code> and <code>comment</code> is
+  <code>{kind, id}</code>, each <code>null</code> when that part was not sent. <code>trackerStatus</code> is the
+  issue's live status, set only when it was left alone. With <code>--dry-run</code> nothing
+  is sent: <code>status</code> has only <code>to</code>, and <code>comment</code> has no id but a <code>body</code>.</li>
 <li><code>rig tracker push --json</code> is <code>{dryRun?, pushed, skipped, notPushed}</code>, each a
   list of <code>{task, title, key?, url?, type?, parent?, status, error?,
   payload?}</code>. <code>task</code> is the task's short id. <code>status</code> is <code>created</code>, <code>linked</code>
@@ -1579,7 +1635,14 @@ descendants, parents first, then links each task to its issue. See
   (<code>rig/push/&lt;task&gt;.lock</code>) stops two pushes of one task at once. An older rig
   skips the event kind.</li>
 <li>After the create the task gets an <code>external</code> link and a <code>tracker-sync</code>
-  snapshot in one write, so the tracker owns the owned fields from then on.</li>
+  snapshot in one write, so the tracker owns the link's owned fields from then
+  on. They are the workflow's mapped fields, less each one the task had a value
+  for and push did not send: that one is not owned, so <code>rig task set</code> can change
+  it. Title and body are always owned, and so is a field the task has empty. For
+  an issue found by its marker, a field counts as sent only when the issue holds
+  the task's value.</li>
+<li>A task's own <code>type</code> may be a name in <code>tracker.push.types</code> or
+  <code>tracker.push.levels</code>, in any letter case; push refuses any other.</li>
 <li>A resume writes its <code>parentKey</code> record only while the attach is still
   pending, checked under the lock on the log it commits against. It leaves an
   existing <code>tracker-sync</code> snapshot alone, so a later refresh compares against
@@ -1613,30 +1676,52 @@ state</code>.</p>
     are none). <code>--include notes</code> appends a blank line, <code>Notes:</code> and one
     <code>- &lt;kind&gt;: &lt;text&gt;</code> line per note, oldest first. Line breaks inside a
     summary or note are folded to a space.</li>
-<li>Each real run that sends something writes one <code>tracker-report</code> event
-  <code>{kind, key, status?: {from, to, asked?}, comment?: {kind, id, digest}, at}</code>, recording
-  only what was sent; <code>digest</code> is the hex SHA-256 of the comment body, and the
-  body itself is not stored. <code>asked</code> is the status name the report requested
-  (<code>to</code> is the one the tracker reached, which may be spelled differently, as
-  GitLab's <code>open</code> becomes <code>opened</code>). An older rig skips the kind.</li>
-<li>A part is skipped when the latest earlier report for the same issue, written
-  since the task's latest link event, sent the same thing: the status when the
-  requested name equals its last sent <code>asked</code> or <code>to</code> (case and surrounding
-  spaces ignored), the comment when the latest comment
-  of the same kind has the same digest. Two report runs at once can both send:
-  there is no lock. When every requested part is
-  skipped nothing is sent, no event is written, and the output says <code>skipped</code>
-  (<code>"skipped": true</code> in JSON). <code>skipped</code> means the repeat check dropped a part:
-  when the tracker's capabilities alone empty the request, the run exits 0 with
-  the warnings and the normal (or dry-run) line, and <code>skipped</code> is false.
-  <code>--if-linked</code> is a different skip: for a task with no tracker link, or a
+<li>Each real run that sends something, or records a check (below), writes one
+  <code>tracker-report</code> event
+  <code>{kind, key, status?: {from, to, asked?}, comment?: {kind, id, digest}, at}</code>,
+  recording what was sent or checked; <code>digest</code> is the hex SHA-256 of the comment
+  body, and the body itself is not stored. <code>asked</code> is the status name the report
+  requested (<code>to</code> is the one the tracker reached, which may be spelled
+  differently, as GitLab's <code>open</code> becomes <code>opened</code>). An older rig skips the kind.</li>
+<li>Both rules below look at earlier reports for the same issue written since the
+  task's latest link event. A comment is skipped when the latest comment of the
+  same kind has the same digest.</li>
+<li>For the status, the newest change wins. When no status was reported or checked
+  yet, or the requested name equals neither the last one's <code>asked</code> nor its <code>to</code>
+  (case and surrounding spaces ignored), it is sent. Otherwise rig first reads
+  the issue's live status. The task has moved when a <code>transition</code> event follows
+  that report (a commit that only makes the task read as <code>implementing</code> writes
+  none).</li>
+<li>The issue shows the requested status, or the last <code>to</code>: nothing is sent. If
+    the task has moved, rig records the check: an event whose status has the
+    live status as both <code>from</code> and <code>to</code>, so that a later report does not take
+    that move for one newer than a person's change.</li>
+<li>It shows another status: after a move the requested one is sent. With no
+    move it is left alone, rig prints
+    <code>skipped: the tracker shows "&lt;live&gt;", not "&lt;requested&gt;"; left as it is, because the task has not moved since the last report</code>,
+    and <code>--json</code> has <code>trackerStatus</code>.</li>
+<li>rig cannot read it, or it is empty: after a move the requested status is
+    sent. With no move nothing is sent, with the warning
+    <code>could not read the tracker's status: &lt;error&gt;</code>.</li>
+<li>When these rules leave nothing to send, the output says <code>skipped</code>
+  (<code>"skipped": true</code> in JSON), also when a check was recorded. A status left
+  alone beside a comment that is sent is not <code>skipped</code>: the line saying why
+  follows the normal one. When the tracker's capabilities alone empty the
+  request, the run exits 0 with the warnings and the normal (or dry-run) line,
+  and <code>skipped</code> is false. A check that cannot be recorded exits 2 with
+  <code>could not record the status check</code>, or <code>sent, but could not record it</code> when a
+  comment was sent too.</li>
+<li>There is no lock: two report runs at once can both send, and a change a person
+  makes between the read and the send is overwritten.</li>
+<li><code>--if-linked</code> is a different skip: for a task with no tracker link, or a
   repository with no tracker, it sends nothing, writes no event and exits 0,
   printing <code>skipped: &lt;slug&gt; is not linked</code> or <code>skipped: no tracker configured</code>.
   With <code>--json</code> it prints <code>{"skipReason": "not linked"}</code> or <code>{"skipReason":
   "no tracker"}</code> and does not set <code>skipped</code>, which stays the boolean above.</li>
-<li><code>--dry-run</code> calls no tracker method that writes, and writes nothing; it prints
-  <code>status: &lt;name&gt;</code> and <code>comment (&lt;kind&gt;):</code> followed by the exact body a real run
-  would send, with the same skip rules and warnings applied (a tracker that
+<li><code>--dry-run</code> calls no tracker method that writes, and writes nothing, a check
+  included; it prints <code>status: &lt;name&gt;</code> and <code>comment (&lt;kind&gt;):</code> followed by the
+  exact body a real run would send, or <code>skipped</code>, with the same skip rules (the
+  live status is read as in a real run) and warnings applied (a tracker that
   cannot set a status or comment, or whose capabilities cannot be read).</li>
 <li>It never writes planning fields. A comment that fails after the status was
   sent leaves the status recorded and exits 2; the next run sends the comment.</li>
@@ -1709,6 +1794,7 @@ remote, or a force or delete option. Exit 2 means <code>git push</code> never st
 <span class="w">    </span><span class="nx">Checks</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">pr</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">([]</span><span class="nx">Check</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
 <span class="w">    </span><span class="nx">WaitChecks</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">target</span><span class="w"> </span><span class="nx">WaitTarget</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">WaitResult</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
 <span class="w">    </span><span class="nx">FailedLogs</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">target</span><span class="w"> </span><span class="nx">WaitTarget</span><span class="p">,</span><span class="w"> </span><span class="nx">failed</span><span class="w"> </span><span class="p">[]</span><span class="nx">Check</span><span class="p">)</span><span class="w"> </span><span class="p">([]</span><span class="nx">LogLine</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">Runs</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">sha</span><span class="p">,</span><span class="w"> </span><span class="nx">workflow</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">([]</span><span class="nx">Run</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
 <span class="p">}</span>
 
 <span class="kd">type</span><span class="w"> </span><span class="nx">PullRequest</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
@@ -1730,8 +1816,9 @@ remote, or a force or delete option. Exit 2 means <code>git push</code> never st
 <span class="w">    </span><span class="nx">URL</span><span class="w">   </span><span class="kt">string</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>WaitTarget</code> is a pull request number or a CI run id. Later phases add <code>Merge</code>,
-<code>Comment</code> and <code>Reviews</code>.</p>
+<p><code>WaitTarget</code> is a pull request number or a CI run id. <code>Runs</code> returns every run
+on a commit, newest first; <code>MatchRun</code> in <code>internal/forge</code> picks the one by
+workflow, event and branch. Later phases add <code>Merge</code>, <code>Comment</code> and <code>Reviews</code>.</p>
 <p>A pull request's overall CI state is derived from its checks in one place, in
 the port, so both adapters report it the same way: <code>red</code> if any check failed or
 was cancelled, else <code>running</code> if any is pending, else <code>green</code> if there is at
@@ -1762,8 +1849,8 @@ least one check, else <code>none</code>.</p>
 <td>0, 2 on error</td>
 </tr>
 <tr>
-<td><code>rig pr wait &lt;pr&gt;</code> or <code>--run &lt;id&gt;</code></td>
-<td>Blocks until CI finishes</td>
+<td><code>rig pr wait &lt;pr&gt;</code>, <code>--run &lt;id&gt;</code> or <code>--commit &lt;rev&gt;</code></td>
+<td>Blocks until CI finishes; with <code>--commit</code>, first until the run appears</td>
 <td>0 green, 1 red, 2 error or timeout</td>
 </tr>
 <tr>
@@ -1796,6 +1883,22 @@ there is nothing for a shell to reinterpret.</p>
 change: the same exit codes, <code>CI green: PR #N</code> as the only line when green, the
 failed checks and a 40-line log tail when red, and <code>CI_WAIT_TIMEOUT</code> (seconds,
 default 3600). <code>ci-wait.sh</code> becomes a wrapper that execs <code>rig pr wait</code>.</p>
+<p><strong><code>rig pr wait --commit &lt;rev&gt;</code></strong> finds the run of a commit, for a caller that
+has no run id, such as a release after a tag push.</p>
+<ul>
+<li><code>&lt;rev&gt;</code> is anything git resolves to a commit. A full id the repository does
+  not know is used as given.</li>
+<li>GitHub needs <code>--workflow</code>: a value ending in <code>.yml</code> or <code>.yaml</code> is the
+  workflow's file name, any other its name. GitLab has no workflows and refuses
+  the flag.</li>
+<li><code>--event</code> is compared with GitHub's <code>event</code> or GitLab's <code>source</code>, <code>--branch</code>
+  with <code>head_branch</code> or <code>ref</code>. On GitHub the branch of a tag push is the tag.</li>
+<li>Of several matching runs the newest is taken, among the newest 100 on the
+  commit. A run that already matches is taken at once.</li>
+<li>With no match yet it looks again every 10 seconds for up to 3 minutes, then
+  exits 2 and names what else ran there. <code>CI_WAIT_TIMEOUT</code> also covers this
+  wait.</li>
+</ul>
 <p><strong><code>rig status</code></strong> prints one line per open pull request in the format
 <code>commands/status.md</code> already uses:
 <code>#N  red|running|green|none  branch  title [conflict] [draft]</code>.</p>
