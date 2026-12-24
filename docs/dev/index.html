@@ -1253,7 +1253,7 @@ JSON document and writes nothing:</p>
 </tr>
 <tr>
 <td><code>evals</code></td>
-<td>per stage of the workflow's <code>evals</code>: <code>stage</code>, <code>status</code> (<code>pass</code>, <code>fail</code>, <code>stale</code>, <code>missing</code>), the deciding <code>record</code>, <code>superseded</code></td>
+<td>per stage of the workflow's <code>evals</code>: <code>stage</code>, <code>status</code> (<code>pass</code>, <code>fail</code>, <code>stale</code>, <code>missing</code>), the deciding <code>record</code>, <code>superseded</code>; a failing stage adds <code>reason</code>, and <code>details</code> when its <code>specField</code> or <code>criteriaField</code> check fails</td>
 </tr>
 <tr>
 <td><code>findings</code></td>
@@ -1315,6 +1315,10 @@ comparing version strings.</p>
 <tr>
 <td><code>wait-commit</code></td>
 <td><code>rig pr wait --commit</code>, which waits for a commit's CI run to appear and then for it to finish (GitHub needs <code>--workflow</code>, GitLab takes none; <code>--event</code> and <code>--branch</code> narrow it)</td>
+</tr>
+<tr>
+<td><code>eval-requirements</code></td>
+<td>a stage's <code>specField</code> and <code>criteriaField</code>, which require a record's spec revision and exact criteria to match the task's fields, with <code>reason</code> and <code>details</code> on a failing stage</td>
 </tr>
 </tbody>
 </table>

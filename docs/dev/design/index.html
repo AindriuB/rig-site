@@ -1238,8 +1238,9 @@ does not compare versions: <code>error-codes</code> (the failure document above)
 <code>evals</code> (the workflow <code>evals</code> key and gate, <code>rig eval</code>), <code>head-awareness</code>
 (<code>--sha</code> on findings, notes and evals, and stale marks), <code>claims</code> (<code>rig task
 claim</code>, the <code>claim</code> gate, <code>--claim</code> fencing), <code>budgets</code> (the <code>budgets</code> key,
-<code>rig task spend</code>), <code>situation</code> (<code>rig task situation</code>) and <code>wait-commit</code>
-(<code>rig pr wait --commit</code>).</p>
+<code>rig task spend</code>), <code>situation</code> (<code>rig task situation</code>), <code>wait-commit</code>
+(<code>rig pr wait --commit</code>) and <code>eval-requirements</code> (a stage's <code>specField</code> and
+<code>criteriaField</code>, with <code>reason</code> and <code>details</code> on a failing stage).</p>
 <p><strong>Claims.</strong> A claim names one holder, <code>&lt;machine&gt;/&lt;pid&gt;/&lt;start&gt;/&lt;session&gt;</code>, of
 a task's worker. Liveness is judged from that token, not from time: a claim
 never expires with age. The write and the judgement happen in one store

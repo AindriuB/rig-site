@@ -695,7 +695,7 @@ as without <code>--json</code>. A caller reads <code>error.code</code> instead o
 </tr>
 <tr>
 <td><code>gates</code></td>
-<td>only for a gate refusal: every gate's result, with <code>gate</code>, <code>ok</code>, <code>code</code> (failing results only) and <code>message</code>; an <code>evals</code> gate adds an <code>evidence</code> list of <code>stage</code>, <code>sha</code> and <code>problem</code></td>
+<td>only for a gate refusal: every gate's result, with <code>gate</code>, <code>ok</code>, <code>code</code> (failing results only) and <code>message</code>; an <code>evals</code> gate adds an <code>evidence</code> list of <code>stage</code>, <code>sha</code> and <code>problem</code>, with <code>details</code> when a stage's <code>specField</code> or <code>criteriaField</code> check fails (<a href="../workflows/#requiring-the-spec-revision-and-the-criteria">the members</a>; <code>rig features</code> lists <code>eval-requirements</code>)</td>
 </tr>
 <tr>
 <td><code>details</code></td>

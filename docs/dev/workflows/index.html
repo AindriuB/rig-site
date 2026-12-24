@@ -447,6 +447,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Evals">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requiring-the-spec-revision-and-the-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requiring the spec revision and the criteria
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-the-report-behind-a-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the report behind a record
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -901,6 +929,34 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Evals">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requiring-the-spec-revision-and-the-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requiring the spec revision and the criteria
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-the-report-behind-a-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the report behind a record
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -1409,10 +1465,19 @@ passing record at the head.</p>
 <td><code>failSkips</code></td>
 <td>Skip reasons (<code>--skip &lt;reason&gt;=&lt;n&gt;</code>) that stop a record passing.</td>
 </tr>
+<tr>
+<td><code>specField</code></td>
+<td>A declared task field of type <code>string</code>. A record passes only if the field and the record's <code>--spec</code> both hold a revision that is not blank, and the two are equal byte for byte.</td>
+</tr>
+<tr>
+<td><code>criteriaField</code></td>
+<td>A declared task field of type <code>list</code>. A record passes only if the field holds one or more IDs, none blank or repeated, the record's <code>--criterion</code> IDs are the same set, and each has a verdict in <code>pass</code>. It includes the <code>criteria</code> rule; giving both is allowed.</td>
+</tr>
 </tbody>
 </table>
-<p>A record passes when its verdict is in <code>pass</code>, the <code>criteria</code> rule holds, no
-<code>--flake</code> has an empty disposition, and no skip reason is in <code>failSkips</code>.</p>
+<p>A record passes when its verdict is in <code>pass</code>, the <code>criteria</code>, <code>specField</code> and
+<code>criteriaField</code> rules the stage sets hold, no <code>--flake</code> has an empty disposition,
+and no skip reason is in <code>failSkips</code>.</p>
 <p>The gate <code>{"evals": ["tester", "code-review"]}</code> takes the branch head. If the
 move takes <code>sha</code> and <code>--sha</code> is not the head, it fails with <code>head-moved</code>. For
 each stage, the newest record at the head decides; older ones at the head are
@@ -1441,6 +1506,207 @@ superseded. A stage fails with:</p>
 </table>
 <p>The message names the stage and the commit. A record whose commit is not in
 this repository is stale, never an error.</p>
+<h4 id="requiring-the-spec-revision-and-the-criteria">Requiring the spec revision and the criteria<a class="headerlink" href="#requiring-the-spec-revision-and-the-criteria" title="Permanent link">&para;</a></h4>
+<p>Without <code>specField</code> and <code>criteriaField</code>, a passing record counts for any
+revision of the requirements, and for whatever criteria the evaluator sent.
+This workflow requires both. The task's <code>specRev</code> names the revision and its
+<code>requiredCriteria</code> lists the IDs:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eval-binding"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"initial"</span><span class="p">:</span><span class="w"> </span><span class="s2">"open"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"onNewCommit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"open"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"branch"</span><span class="p">:</span><span class="w"> </span><span class="s2">"task/{slug}"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"states"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"open"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verify"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"verified"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"finish"</span><span class="p">,</span><span class="w"> </span><span class="nt">"shaBound"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"done"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"final"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"specRev"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"requiredCriteria"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"list"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"evals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"acceptance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"actors"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"acceptance"</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"verdicts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span><span class="w"> </span><span class="s2">"fail"</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"pass"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"pass"</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"specField"</span><span class="p">:</span><span class="w"> </span><span class="s2">"specRev"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"criteriaField"</span><span class="p">:</span><span class="w"> </span><span class="s2">"requiredCriteria"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"transitions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"open"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verified"</span><span class="p">,</span><span class="w"> </span><span class="nt">"takes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sha"</span><span class="p">,</span><span class="w"> </span><span class="nt">"gates"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"evals"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"acceptance"</span><span class="p">]</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verified"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"done"</span><span class="p">,</span><span class="w"> </span><span class="nt">"gates"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"evals"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"acceptance"</span><span class="p">]</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Load refuses, at <code>evals.&lt;stage&gt;.&lt;key&gt;</code>, an empty name, an undeclared field,
+<code>title</code>, <code>body</code> and a field of another type. <code>null</code> is the same as no key.
+Nothing is trimmed or case-folded, and blank means only white space. The field's
+value is checked when the gate runs, not when it is written.</p>
+<p>The newest record at the head decides, judged against the task's fields as they
+are now; rig never looks back for an older record that would pass.
+<code>evidence-missing</code> and <code>evidence-stale</code> are decided first. A record that fails
+has the code <code>evidence-failed</code>, and every fault is reported at once: first the
+older rule that broke, then the spec, then the criteria, joined with <code>,</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>Text in the reason</th>
+<th>In <code>details</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>revisions differ</td>
+<td><code>recorded spec "A" is not field specRev "B"</code></td>
+<td><code>spec.expected</code>, <code>spec.recorded</code></td>
+</tr>
+<tr>
+<td>the record has none</td>
+<td><code>no spec recorded</code></td>
+<td><code>spec.recorded</code> left out</td>
+</tr>
+<tr>
+<td>field without a value, blank, or with no items</td>
+<td><code>field specRev is not set</code></td>
+<td><code>fieldFault: "unset"</code>; for the spec, <code>spec.expected</code> left out</td>
+</tr>
+<tr>
+<td>value of another type</td>
+<td><code>field specRev is not a string</code>, <code>field requiredCriteria is not a list of strings</code></td>
+<td><code>fieldFault: "type"</code></td>
+</tr>
+<tr>
+<td>required ID not recorded</td>
+<td><code>missing criteria "AC2"</code></td>
+<td><code>criteria.missing</code></td>
+</tr>
+<tr>
+<td>recorded ID not required</td>
+<td><code>unexpected criteria "AC3"</code></td>
+<td><code>criteria.unexpected</code></td>
+</tr>
+<tr>
+<td>recorded verdict not in <code>pass</code></td>
+<td><code>failed criteria "AC2"</code></td>
+<td><code>criteria.failed</code></td>
+</tr>
+<tr>
+<td>blank or repeated ID in the field</td>
+<td><code>field requiredCriteria has a blank ID</code>, <code>field requiredCriteria repeats "AC1"</code></td>
+<td><code>criteria.blankRequired</code> (a count), <code>criteria.repeatedRequired</code></td>
+</tr>
+</tbody>
+</table>
+<p>With <code>fieldFault</code> on the criteria, <code>missing</code> and <code>unexpected</code> are left out. With
+blank or repeated IDs, the rest of the list is still compared. Lists are sorted
+by byte.</p>
+<div class="highlight"><pre><span></span><code>acceptance: record at head &lt;sha&gt; fails: recorded spec "A" is not field specRev "B", missing criteria "AC2"
+</code></pre></div>
+<p><code>rig task move --json</code> puts <code>details</code> on the stage's <code>evidence</code> entry, and <code>rig
+task situation</code> on the stage, beside <code>reason</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">"details"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"spec"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"specRev"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expected"</span><span class="p">:</span><span class="w"> </span><span class="s2">"B"</span><span class="p">,</span><span class="w"> </span><span class="nt">"recorded"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A"</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"criteria"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"requiredCriteria"</span><span class="p">,</span><span class="w"> </span><span class="nt">"missing"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"AC2"</span><span class="p">]}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>spec</code> and <code>criteria</code> appear only when that check fails, and empty members are
+left out.</p>
+<p>Before you use these keys:</p>
+<ul>
+<li>A revision is an identifier, such as a content hash, not a path whose
+  contents can change.</li>
+<li>A sha-bound state does not notice a changed revision or criterion list: the
+  task stays <code>verified</code>. Repeat the <code>evals</code> gate on every later move that must
+  be fenced, as <code>verified</code> to <code>done</code> does above.</li>
+<li>rig does not limit who sets a field. The caller protects both fields, also
+  from <code>tracker.map</code>.</li>
+<li>A criterion ID cannot hold <code>=</code>, because <code>--criterion</code> is cut at the first one.</li>
+<li>A task without the fields is refused as soon as the keys are on.</li>
+<li>rig 1.3.0 and older refuse the whole file. Check <code>rig features</code> for
+  <code>eval-requirements</code> first.</li>
+</ul>
+<h4 id="checking-the-report-behind-a-record">Checking the report behind a record<a class="headerlink" href="#checking-the-report-behind-a-record" title="Permanent link">&para;</a></h4>
+<p>rig records what the evaluator says. It does not open the report that
+<code>--evidence</code> or <code>--run</code> points to. A <code>command</code> gate can: put it next to the
+<code>evals</code> gate and let a verifier you trust compare the report with the record.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"open"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verified"</span><span class="p">,</span><span class="w"> </span><span class="nt">"takes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sha"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"gates"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"evals"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"acceptance"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/opt/trusted/verify-report"</span><span class="p">,</span><span class="w"> </span><span class="s2">"acceptance"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/srv/manifests"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/srv/reports"</span><span class="p">,</span><span class="w"> </span><span class="s2">"{sha}"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>The task on standard input has the fields and the branch head (<code>headSha</code>), but
+no evaluations. The verifier reads those with <code>rig eval list</code>. In this example
+the test runner writes <code>&lt;run&gt;.json</code> twice: the report, with <code>verdict</code> and
+<code>criteria</code>, and a manifest with the report's <code>run</code>, <code>commit</code>, <code>spec</code> and
+<code>sha256</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">subprocess</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">refuse</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">detail</span><span class="p">):</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">detail</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="n">stage</span><span class="p">,</span> <span class="n">manifests</span><span class="p">,</span> <span class="n">reports</span><span class="p">,</span> <span class="n">sha</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">5</span><span class="p">]</span>
+<span class="n">task</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stdin</span><span class="p">)</span>
+<span class="n">head</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headSha"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">sha</span> <span class="o">!=</span> <span class="n">head</span><span class="p">:</span>
+    <span class="n">refuse</span><span class="p">(</span><span class="s2">"sha-not-head"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sha</span><span class="si">}</span><span class="s2"> is not </span><span class="si">{</span><span class="n">head</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">listed</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"rig"</span><span class="p">,</span> <span class="s2">"eval"</span><span class="p">,</span> <span class="s2">"list"</span><span class="p">,</span> <span class="n">task</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="s2">"--stage"</span><span class="p">,</span> <span class="n">stage</span><span class="p">,</span> <span class="s2">"--json"</span><span class="p">],</span>
+                        <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">records</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">listed</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"sha"</span><span class="p">]</span> <span class="o">==</span> <span class="n">head</span><span class="p">]</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">records</span><span class="p">:</span>
+    <span class="n">refuse</span><span class="p">(</span><span class="s2">"no-record"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stage</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">head</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">record</span> <span class="o">=</span> <span class="n">records</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># the newest at the head, as the evals gate picks it</span>
+
+<span class="n">run</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">run</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">isalnum</span><span class="p">():</span>
+    <span class="n">refuse</span><span class="p">(</span><span class="s2">"bad-run"</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">run</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">manifests</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">manifest</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">reports</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">.json"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="n">refuse</span><span class="p">(</span><span class="s2">"unreadable"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">manifest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sha256"</span><span class="p">):</span>
+    <span class="n">refuse</span><span class="p">(</span><span class="s2">"digest-mismatch"</span><span class="p">,</span> <span class="n">run</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">want</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">run</span><span class="p">),</span> <span class="p">(</span><span class="s2">"commit"</span><span class="p">,</span> <span class="n">head</span><span class="p">),</span> <span class="p">(</span><span class="s2">"spec"</span><span class="p">,</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"spec"</span><span class="p">))):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">want</span> <span class="ow">or</span> <span class="n">manifest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">!=</span> <span class="n">want</span><span class="p">:</span>
+        <span class="n">refuse</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">-mismatch"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">manifest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">!r}</span><span class="s2"> is not </span><span class="si">{</span><span class="n">want</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="n">refuse</span><span class="p">(</span><span class="s2">"malformed"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"verdict"</span><span class="p">,</span> <span class="s2">"criteria"</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">report</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">!=</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
+        <span class="n">refuse</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">-mismatch"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"report </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">!r}</span><span class="s2">, record </span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<ul>
+<li><strong>What a refusal looks like.</strong> Every refusal, a missing program and a run over
+  30 seconds have the code <code>command-refused</code>. rig keeps the first line of
+  standard error, up to 200 bytes, in the message and drops standard output, so
+  start that line with a word a program can read.</li>
+<li><strong><code>{sha}</code> is not <code>headSha</code>.</strong> <code>{sha}</code> is what the caller gave the move. A
+  <code>command</code> gate alone does not compare them; the <code>evals</code> gate does when the move
+  takes <code>sha</code>.</li>
+<li><strong>A record added while the verifier runs is safe.</strong> rig sees that the task
+  changed and checks every gate again.</li>
+<li><strong>A report that changes afterwards is not noticed.</strong> rig does not watch files
+  outside the task. Keep reports where nothing overwrites them.</li>
+<li><strong>Who must be trusted.</strong> Only the test runner may write the manifests. A file
+  name, an actor or an evidence prefix proves nothing, because whoever records the
+  evaluation types it.</li>
+<li><strong>The caller's environment decides which programs run.</strong> Whoever sets
+  <code>RIG_WORKFLOW</code> or <code>PATH</code> for the move can go round the gate. Make a move that
+  must be trusted where the evaluated agent controls neither, such as in CI.</li>
+</ul>
 <h3 id="claim-gate">Claim gate<a class="headerlink" href="#claim-gate" title="Permanent link">&para;</a></h3>
 <p><code>{"claim": true}</code> passes when the task has no current claim, or the move was
 given <code>--claim &lt;id&gt;</code> with the current claim's id. Otherwise it fails with
